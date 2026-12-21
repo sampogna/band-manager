@@ -1,0 +1,77 @@
+# A outra banda — versão Firebase
+
+Repertório, pool de músicas e ensaios da banda. É HTML e JS puros, sem build. Os dados ficam no Cloud Firestore, o login é com Google (Firebase Auth) e a hospedagem é no Firebase Hosting. Tudo cabe no plano gratuito (Spark).
+
+```
+firebase.json        hospedagem + regras
+firestore.rules      quem pode ler e gravar
+public/index.html    o app
+public/config.js     config do Firebase + e-mails dos integrantes
+public/seed.json     dados exportados da versão anterior (importação única)
+```
+
+## 1. Criar o projeto (uns 5 minutos no console)
+
+1. Em https://console.firebase.google.com, clique em **Criar projeto**. O Google Analytics pode ficar desligado.
+2. Vá em **Build › Authentication › Get started** e ative o provedor **Google**.
+3. Vá em **Build › Firestore Database › Create database**, escolha o **modo de produção** e a região `southamerica-east1` (São Paulo).
+4. Vá em **Configurações do projeto › Seus apps** e clique em **</>** (App da Web). Copie o `firebaseConfig` para `public/config.js`.
+
+## 2. Cadastrar os integrantes
+
+Os e-mails Google dos quatro, **em minúsculas**, precisam estar em **dois** lugares:
+
+- `public/config.js`, no objeto `MEMBERS`. Ele define o nome de cada um e a ordem das colunas.
+- `firestore.rules`, na função `band()`. É ela que de fato bloqueia o acesso.
+
+Para mudar a formação da banda (entrar ou sair alguém), mexa nos dois arquivos. Nas regras, mexa também nas listas dentro de `touchesOthers`.
+
+## 3. Deploy automático (GitHub Actions)
+
+O workflow `.github/workflows/deploy.yml` publica o site e as `firestore.rules` a cada push na `main` (dá para rodar à mão também, em **Actions › Deploy › Run workflow**). Enquanto faltar configuração, ele só deixa um aviso e termina sem erro.
+
+Configuração, uma vez só:
+
+1. No `.firebaserc`, troque `SEU-PROJETO` pelo ID do projeto (o mesmo `projectId` do `config.js`).
+2. Crie a conta de serviço que o GitHub vai usar:
+   - No Google Cloud Console do projeto, vá em **IAM e administrador › Contas de serviço › Criar conta de serviço** e dê o nome `github-deploy`.
+   - Dê a ela os papéis **Firebase Admin** e **Service Usage Consumer**.
+   - Abra a conta criada e vá em **Chaves › Adicionar chave › JSON**. O arquivo é baixado.
+3. No GitHub, vá em **Settings › Secrets and variables › Actions › New repository secret**, crie o secret `FIREBASE_SERVICE_ACCOUNT` e cole o conteúdo **inteiro** do JSON.
+4. Apague o JSON do seu computador. Ele nunca deve entrar no repositório (o `.gitignore` já bloqueia os nomes comuns).
+
+O app fica em `https://SEU-PROJETO.web.app`.
+
+Para publicar à mão, sem o Actions:
+
+```bash
+npm i -g firebase-tools
+firebase login
+firebase deploy
+```
+
+### Sobre previews de PR
+
+Não há deploy de preview por PR de propósito. Os canais de preview do Firebase usam domínios próprios (`projeto--canal-xyz.web.app`), que o login Google recusa enquanto não forem autorizados um a um. Além disso, eles usariam o mesmo banco de produção. A revisão é feita pelo diff do PR.
+
+## 4. Primeiro acesso
+
+Entre com a sua conta Google. Com o banco vazio, aparece o botão **"Importar dados da versão anterior"**. Ele grava o conteúdo de `seed.json` (38 músicas, 2 sugestões e 1 ensaio) numa única operação. Clique uma vez só. Depois disso, `seed.json` pode ser apagado.
+
+## Como o acesso funciona
+
+- Só leem e gravam os e-mails da lista, e apenas com o e-mail verificado (contas Google já são verificadas).
+- Cada documento guarda o estado de cada integrante num campo próprio: `s_<nome>` no repertório, `v_<nome>` no pool e `r_<nome>` nos ensaios. As regras recusam uma alteração que mexa no campo de outra pessoa. Assim, o Rafa não consegue marcar uma música como dominada pelo Luiz.
+- Título, artista, tom, observações, promover, descartar, criar e excluir ficam liberados para qualquer integrante.
+
+## Rodar localmente
+
+```bash
+firebase serve --only hosting   # http://localhost:5000
+```
+
+`localhost` já vem autorizado no Firebase Auth. Se for hospedar em outro lugar (GitHub Pages, Cloudflare Pages), inclua esse domínio em **Authentication › Settings › Authorized domains** e publique só as regras com `firebase deploy --only firestore:rules`.
+
+## Custos
+
+Com 4 pessoas, o uso fica muito abaixo da cota gratuita do Firestore (1 GiB armazenado, 50 mil leituras e 20 mil gravações por dia). O plano Spark não pede cartão, então não existe cobrança surpresa: se um dia a cota estourasse, o app só pararia até o dia seguinte.

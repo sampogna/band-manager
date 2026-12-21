@@ -1,0 +1,52 @@
+name: Deploy (Firebase)
+
+# Publica o site (Hosting) e as regras do Firestore a cada push na main.
+# Enquanto o secret FIREBASE_SERVICE_ACCOUNT ou o .firebaserc não estiverem
+# configurados, o job só registra um aviso e termina sem erro.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar configuração
+        id: check
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          skip=false
+          if [ -z "$SA" ]; then
+            echo "::notice::Secret FIREBASE_SERVICE_ACCOUNT não configurado. Deploy pulado."
+            skip=true
+          fi
+          if grep -q "SEU-PROJETO" .firebaserc; then
+            echo "::notice::.firebaserc ainda aponta para SEU-PROJETO. Deploy pulado."
+            skip=true
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+      - name: Node
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Deploy (hosting + firestore.rules)
+        if: steps.check.outputs.skip != 'true'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools deploy --only hosting,firestore:rules --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"

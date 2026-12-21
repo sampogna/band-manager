@@ -1,0 +1,457 @@
+{
+ "songs": {
+  "s01": {
+   "artist": "Barão Vermelho",
+   "key": "",
+   "notes": "Difícil, requer aquecimento/não pode passar muitas vezes",
+   "order": 1,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Por que a gente é assim? (Ao Vivo)"
+  },
+  "s02": {
+   "artist": "Capital Inicial",
+   "key": "",
+   "notes": "",
+   "order": 2,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "À Sua Maneira (De Música Ligeira) (Ao Vivo)"
+  },
+  "s03": {
+   "artist": "O Rappa",
+   "key": "",
+   "notes": "",
+   "order": 3,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Minha Alma (A Paz Que Eu Não Quero)"
+  },
+  "s04": {
+   "artist": "Stone Temple Pilots",
+   "key": "",
+   "notes": "Médio, melhor não abusar",
+   "order": 4,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Plush"
+  },
+  "s05": {
+   "artist": "Stone Temple Pilots",
+   "key": "",
+   "notes": "",
+   "order": 5,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Interstate Love Song (2019 Remaster)"
+  },
+  "s06": {
+   "artist": "Raimundos",
+   "key": "",
+   "notes": "Tranquila, bom pra começar",
+   "order": 6,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Mulher de Fases"
+  },
+  "s07": {
+   "artist": "Pearl Jam",
+   "key": "",
+   "notes": "",
+   "order": 7,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Last Kiss"
+  },
+  "s08": {
+   "artist": "Audioslave",
+   "key": "-1/2 (Am)",
+   "notes": "",
+   "order": 8,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Like a Stone"
+  },
+  "s09": {
+   "artist": "Red Hot Chili Peppers",
+   "key": "",
+   "notes": "",
+   "order": 9,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Dani California"
+  },
+  "s10": {
+   "artist": "Legião Urbana",
+   "key": "-1/2 (EB)",
+   "notes": "",
+   "order": 10,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Que País É Este"
+  },
+  "s11": {
+   "artist": "Him",
+   "key": "",
+   "notes": "",
+   "order": 11,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Wicked Game"
+  },
+  "s12": {
+   "artist": "The Whitestripes",
+   "key": "",
+   "notes": "",
+   "order": 12,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Seven Nation Army"
+  },
+  "s13": {
+   "artist": "Pitty",
+   "key": "",
+   "notes": "",
+   "order": 13,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Na Sua Estante"
+  },
+  "s14": {
+   "artist": "Ramones",
+   "key": "",
+   "notes": "",
+   "order": 14,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Pet Sematary"
+  },
+  "s15": {
+   "artist": "Steppenwolf",
+   "key": "",
+   "notes": "",
+   "order": 15,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Born to Be Wild"
+  },
+  "s16": {
+   "artist": "Raimundos",
+   "key": "",
+   "notes": "",
+   "order": 16,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "A Mais Pedida (feat. Érika Martins)"
+  },
+  "s17": {
+   "artist": "Rage Against the Machine",
+   "key": "",
+   "notes": "",
+   "order": 17,
+   "s_Alexandre": "e",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Killing in the Name"
+  },
+  "s18": {
+   "artist": "Raul Seixas",
+   "key": "",
+   "notes": "",
+   "order": 18,
+   "s_Alexandre": "e",
+   "s_Arthuro": "n",
+   "s_Luiz": "e",
+   "s_Rafa": "d",
+   "title": "Aluga-se"
+  },
+  "s19": {
+   "artist": "Titãs",
+   "key": "",
+   "notes": "",
+   "order": 19,
+   "s_Alexandre": "d",
+   "s_Arthuro": "n",
+   "s_Luiz": "d",
+   "s_Rafa": "e",
+   "title": "Diversão"
+  },
+  "s20": {
+   "artist": "Cássia Eller",
+   "key": "",
+   "notes": "",
+   "order": 20,
+   "s_Alexandre": "n",
+   "s_Arthuro": "d",
+   "s_Luiz": "n",
+   "s_Rafa": "e",
+   "title": "Malandragem (Ao Vivo)"
+  },
+  "s21": {
+   "artist": "Foo Fighters",
+   "key": "",
+   "notes": "Versão do Alexandre eu não pratiquei",
+   "order": 21,
+   "s_Alexandre": "n",
+   "s_Arthuro": "d",
+   "s_Luiz": "n",
+   "s_Rafa": "d",
+   "title": "Everlong"
+  },
+  "s22": {
+   "artist": "Creed",
+   "key": "",
+   "notes": "",
+   "order": 22,
+   "s_Alexandre": "n",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "e",
+   "title": "My Sacrifice"
+  },
+  "s23": {
+   "artist": "Barão Vermelho",
+   "key": "",
+   "notes": "",
+   "order": 23,
+   "s_Alexandre": "e",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Maior Abandonado (Ao Vivo 1990)"
+  },
+  "s24": {
+   "artist": "Los Hermanos",
+   "key": "",
+   "notes": "",
+   "order": 24,
+   "s_Alexandre": "e",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "e",
+   "title": "Anna Júlia"
+  },
+  "s25": {
+   "artist": "Creed",
+   "key": "",
+   "notes": "",
+   "order": 25,
+   "s_Alexandre": "n",
+   "s_Arthuro": "d",
+   "s_Luiz": "n",
+   "s_Rafa": "e",
+   "title": "One Last Breath"
+  },
+  "s26": {
+   "artist": "Metallica",
+   "key": "",
+   "notes": "",
+   "order": 26,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Nothing Else Matters"
+  },
+  "s27": {
+   "artist": "The Beatles",
+   "key": "",
+   "notes": "",
+   "order": 27,
+   "s_Alexandre": "d",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Come Together"
+  },
+  "s28": {
+   "artist": "The Cranberries",
+   "key": "",
+   "notes": "",
+   "order": 28,
+   "s_Alexandre": "n",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Zombie"
+  },
+  "s29": {
+   "artist": "The Strokes",
+   "key": "",
+   "notes": "",
+   "order": 29,
+   "s_Alexandre": "n",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Last Nite"
+  },
+  "s30": {
+   "artist": "Raimundos",
+   "key": "",
+   "notes": "",
+   "order": 30,
+   "s_Alexandre": "n",
+   "s_Arthuro": "d",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Eu Quero Ver o Oco (Ao Vivo)"
+  },
+  "s31": {
+   "artist": "LS Jack",
+   "key": "",
+   "notes": "",
+   "order": 31,
+   "s_Alexandre": "e",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Carla"
+  },
+  "s32": {
+   "artist": "Red Hot Chili Peppers",
+   "key": "",
+   "notes": "",
+   "order": 32,
+   "s_Alexandre": "n",
+   "s_Arthuro": "d",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Around the World"
+  },
+  "s33": {
+   "artist": "Legião Urbana",
+   "key": "",
+   "notes": "",
+   "order": 33,
+   "s_Alexandre": "n",
+   "s_Arthuro": "d",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "O Senhor da Guerra"
+  },
+  "s34": {
+   "artist": "Peter Frampton",
+   "key": "",
+   "notes": "",
+   "order": 34,
+   "s_Alexandre": "e",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Breaking All the Rules"
+  },
+  "s35": {
+   "artist": "The Clash",
+   "key": "",
+   "notes": "",
+   "order": 35,
+   "s_Alexandre": "n",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "d",
+   "title": "Should I Stay Or Should I Go"
+  },
+  "s36": {
+   "artist": "Jimi Hendrix",
+   "key": "",
+   "notes": "",
+   "order": 36,
+   "s_Alexandre": "n",
+   "s_Arthuro": "n",
+   "s_Luiz": "n",
+   "s_Rafa": "n",
+   "title": "Little Wing"
+  },
+  "s37": {
+   "artist": "Pearl Jam",
+   "key": "",
+   "notes": "",
+   "order": 37,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Black"
+  },
+  "s38": {
+   "artist": "Metallica",
+   "key": "Eb",
+   "notes": "",
+   "order": 38,
+   "s_Alexandre": "d",
+   "s_Arthuro": "d",
+   "s_Luiz": "d",
+   "s_Rafa": "d",
+   "title": "Enter Sandman"
+  }
+ },
+ "pool": {
+  "p01": {
+   "artist": "Red Hot Chilli Peppers",
+   "by": "Rafa",
+   "created": 1,
+   "notes": "Clássico, todos curtem e encaixa no setlist",
+   "status": "analise",
+   "title": "Under the bridge",
+   "v_Alexandre": false,
+   "v_Arthuro": false,
+   "v_Luiz": true,
+   "v_Rafa": true
+  },
+  "p02": {
+   "artist": "Chuck Berry",
+   "by": "Rafa",
+   "created": 2,
+   "notes": "",
+   "status": "analise",
+   "title": "Johnny B Goode",
+   "v_Alexandre": false,
+   "v_Arthuro": false,
+   "v_Luiz": false,
+   "v_Rafa": true
+  }
+ },
+ "rehearsals": {
+  "mxvqz8315o5r": {
+   "date": "2026-12-21",
+   "notes": "",
+   "place": "Estúdio Bravo",
+   "r_Rafa": "sim",
+   "time": "19:30"
+  }
+ }
+}

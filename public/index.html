@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A outra banda</title>
+<meta name="claude:search" content="App da banda para organizar repertório, votar em músicas novas e marcar ensaios. Uma matriz estilo planilha mostra cada música e o status de cada integrante (dominada, aprendendo, não iniciada), que cada um muda pelo próprio menu. Visual limpo de ferramenta, parecido com Linear ou Notion.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--sub:light-dark(#f7f7f8,#18181b);--ink:light-dark(#18181b,#ededef);--mute:light-dark(#71717a,#a1a1aa);--line:light-dark(#e7e7ea,#2a2a2e);--acc:light-dark(#2563eb,#6b9bff);--accbg:light-dark(#eff4ff,#17213a);--ok:#16a34a;--mid:#e59e0b;--no:light-dark(#c4c4cc,#52525b);--bad:#dc2626}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap;padding-block:6px}
+.brand{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--ink);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;inset:6px 8px 6px 8px;border-radius:2px;background:var(--bg)}
+nav{display:flex;gap:2px;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:2px}
+nav button{border:0;background:none;padding:6px 12px;border-radius:6px;font-size:14px;font-weight:500;color:var(--mute);min-height:34px;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.who b{color:var(--ink);font-weight:600}
+.gate{min-height:60vh;display:grid;place-items:center;text-align:center;padding:40px 16px}
+.gate h1{font-size:26px;margin-bottom:6px}
+.gate p{color:var(--mute);margin:0 0 20px}
+.gbtn{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 18px;font-weight:600;min-height:44px}
+.gbtn svg{width:18px;height:18px}
+select.sel{appearance:none;border:1px solid var(--line);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2371717a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;border-radius:6px;padding:6px 28px 6px 10px;min-height:36px;font-size:14px}
+</style>
+<div class="bar"><div class="wrap">
+  <div class="brand"><i></i>A outra banda</div>
+  <nav role="tablist">
+    <button role="tab" data-tab="repertorio" aria-selected="true">Repertório</button>
+    <button role="tab" data-tab="pool" aria-selected="false">Pool</button>
+    <button role="tab" data-tab="ensaios" aria-selected="false">Ensaios</button>
+  </nav>
+  <div class="who" id="who"></div>
+</div></div>
+
+<style>
+main{padding:24px 0 64px}
+h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:7px 14px;border-radius:6px;min-height:36px}
+.btn.ghost{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.btn.sm{padding:4px 10px;min-height:30px;font-size:13px}
+.notice{border:1px solid var(--line);background:var(--sub);padding:10px 12px;border-radius:8px;margin-bottom:16px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.stats div{padding:12px 14px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.stats span{font-size:13px;color:var(--mute)}
+.stats .meter{grid-column:1/-1;border:0;border-top:1px solid var(--line);padding:0;height:6px;display:flex}
+.meter i{height:100%}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3):not(.meter){border-top:1px solid var(--line)}}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input{flex:1 1 220px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 10px;min-height:36px;font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{border:0;background:none;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:500;color:var(--mute);min-height:30px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg small{color:var(--mute);margin-left:4px;font-weight:400}
+</style>
+<section class="gate" id="gate"><div>
+  <h1>A outra banda</h1>
+  <p id="gateMsg">Repertório, pool de músicas e ensaios da banda.</p>
+  <button class="gbtn" id="login" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
+  <button class="btn ghost" id="logout2" hidden>Sair</button>
+</div></section>
+
+<main class="wrap" id="app" hidden>
+<div class="notice" id="status" hidden></div>
+<div class="notice" id="seedBox" hidden>O banco está vazio. <button class="btn sm" id="seedBtn">Importar dados da versão anterior</button></div>
+
+<section id="repertorio" data-panel>
+  <div class="head">
+    <div><h1>Repertório</h1><p>Cada um muda só a própria coluna, pelo menu. Clique no cabeçalho para ordenar.</p></div>
+    <button class="btn" id="addSong">Nova música</button>
+  </div>
+  <div class="stats">
+    <div><b id="stTotal">–</b><span>músicas</span></div>
+    <div><b id="stReady">–</b><span>prontas pro show</span></div>
+    <div><b id="stRehe">–</b><span>em ensaio</span></div>
+    <div><b id="stSolo">–</b><span>estudo individual</span></div>
+    <div class="meter" id="meter"></div>
+  </div>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Buscar música ou artista" aria-label="Buscar">
+    <div class="seg" id="filters"></div>
+  </div>
+
+<style>
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.tbl{border:1px solid var(--line);border-radius:10px}
+th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:9px 12px;background:var(--sub);border-bottom:1px solid var(--line);white-space:nowrap}
+.sort{border:0;background:none;padding:0;font:inherit;color:inherit;display:inline-flex;align-items:center;gap:4px;min-height:24px;white-space:nowrap}
+.sort:hover{color:var(--ink)}
+.sort .ar{opacity:.45;font-size:11px}
+th[aria-sort=ascending] .sort,th[aria-sort=descending] .sort{color:var(--ink)}
+th[aria-sort=ascending] .ar,th[aria-sort=descending] .ar{opacity:1;color:var(--acc)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--sub)}
+.c1{position:sticky;left:0;background:var(--bg);min-width:200px;max-width:320px;z-index:1}
+th.c1{background:var(--sub);border-top-left-radius:10px}
+.name{font-weight:600;background:none;border:0;padding:0;text-align:left;line-height:1.3}
+.name:hover{text-decoration:underline}
+.art{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:12px;margin-top:2px}
+.key{color:var(--mute);font-size:13px;white-space:nowrap}
+.mine-col{background:var(--accbg)!important}
+th.mine-col{color:var(--acc)}
+.pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--no);flex:none}
+.dot.d{background:var(--ok)}.dot.e{background:var(--mid)}
+.cellsel{display:flex;align-items:center;gap:6px}
+.cellsel select{min-height:32px;padding:4px 26px 4px 8px;font-size:13px;background-color:var(--bg)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.tag.ready{background:color-mix(in srgb,var(--ok) 14%,transparent);color:light-dark(#15803d,#4ade80)}
+.tag.rehe{background:color-mix(in srgb,var(--mid) 18%,transparent);color:light-dark(#a16207,#fbbf24)}
+.tag.solo{border-color:var(--line);color:var(--mute)}
+@media(max-width:700px){.pill .lb{display:none}}
+.empty{color:var(--mute);padding:28px;text-align:center}
+</style>
+  <div class="tbl scroll"><table>
+    <thead><tr id="songHead"></tr></thead>
+    <tbody id="songs"></tbody>
+  </table></div>
+</section>
+
+<section id="pool" data-panel hidden>
+  <div class="head">
+    <div><h1>Pool de músicas</h1><p>Sugestões para o repertório. Com 3 votos, a música pode ser promovida.</p></div>
+    <button class="btn" id="addPool">Sugerir música</button>
+  </div>
+  <div class="tbl scroll"><table>
+    <thead><tr id="poolHead"></tr></thead>
+    <tbody id="poolList"></tbody>
+  </table></div>
+  <details class="old" id="poolOldBox"><summary id="poolOldSum">Histórico</summary><div class="tbl scroll"><table><tbody id="poolOld"></tbody></table></div></details>
+</section>
+
+<style>
+.chk{width:20px;height:20px;accent-color:var(--acc);cursor:pointer;vertical-align:middle}
+.votes{font-weight:700}
+.votes small{color:var(--mute);font-weight:400}
+details.old{margin-top:16px}
+details.old summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;padding:6px 0;margin-bottom:8px}
+.acts{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}
+.dt{font-weight:600;white-space:nowrap}
+.dt small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.rs{color:var(--mute)}.rs.sim{color:light-dark(#15803d,#4ade80)}.rs.nao{color:var(--bad)}.rs.talvez{color:light-dark(#a16207,#fbbf24)}
+.focus{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:16px;background:var(--sub)}
+.focus h2{font-size:14px;margin:0 0 4px}
+.focus p{margin:0 0 8px;color:var(--mute);font-size:13px}
+.focus ul{margin:0;padding-left:18px;columns:2 220px;font-size:14px}
+</style>
+<section id="ensaios" data-panel hidden>
+  <div class="head">
+    <div><h1>Ensaios</h1><p>Marque o ensaio e cada um confirma presença na própria coluna.</p></div>
+    <button class="btn" id="addReh">Novo ensaio</button>
+  </div>
+  <div class="tbl scroll"><table>
+    <thead><tr id="rehHead"></tr></thead>
+    <tbody id="rehList"></tbody>
+  </table></div>
+  <div class="focus" id="focus" hidden><h2>Sugestão de foco para o próximo ensaio</h2><p>Todos já começaram estas músicas, mas ainda falta fechar.</p><ul id="focusList"></ul></div>
+  <details class="old" id="rehOldBox"><summary id="rehOldSum">Ensaios passados</summary><div class="tbl scroll"><table><tbody id="rehOld"></tbody></table></div></details>
+</section>
+</main>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--bg);color:var(--ink);width:min(460px,calc(100% - 24px));box-shadow:0 16px 48px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h3{font-size:17px;margin:0}
+dialog p{margin:0;color:var(--mute);font-size:14px}
+dialog label{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}
+dialog input,dialog textarea{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--bg);min-height:38px;color:var(--ink)}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.row .del{margin-right:auto;border:0;background:none;color:var(--bad);font-weight:500;font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+</style>
+<dialog id="dlgSong"><form id="fSong">
+  <h3 id="dlgSongT">Nova música</h3>
+  <label>Música<input id="sTitle" required></label>
+  <label>Artista<input id="sArtist"></label>
+  <label>Tom / BPM<input id="sKey" placeholder="ex.: -1/2 (Am)"></label>
+  <label>Observações<textarea id="sNotes" rows="2"></textarea></label>
+  <div class="row"><button type="button" class="del" id="sDel" hidden>Excluir</button><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Salvar</button></div>
+</form></dialog>
+<dialog id="dlgPool"><form id="fPool">
+  <h3>Sugerir música</h3>
+  <label>Música<input id="pTitle" required></label>
+  <label>Artista<input id="pArtist"></label>
+  <label>Por que tocar?<textarea id="pNotes" rows="2"></textarea></label>
+  <div class="row"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Sugerir</button></div>
+</form></dialog>
+<dialog id="dlgReh"><form id="fReh">
+  <h3 id="dlgRehT">Novo ensaio</h3>
+  <div class="two"><label>Data<input type="date" id="rDate" required></label><label>Hora<input type="time" id="rTime"></label></div>
+  <label>Local<input id="rPlace" placeholder="ex.: estúdio"></label>
+  <label>Observações<textarea id="rNotes" rows="2"></textarea></label>
+  <div class="row"><button type="button" class="del" id="rDel" hidden>Excluir</button><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Salvar</button></div>
+</form></dialog>
+<dialog id="dlgOk"><form method="dialog">
+  <h3 id="okT">Tem certeza?</h3><p id="okP"></p>
+  <div class="row"><button class="btn ghost" value="no">Cancelar</button><button class="btn" value="yes" id="okBtn">Confirmar</button></div>
+</form></dialog>
+
+<style>body:not([data-auth=ok]) nav{visibility:hidden}</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig, MEMBERS as MEMBER_EMAILS } from "./config.js";
+
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const fs = getFirestore(fb);
+
+/* Pequeno adaptador com a mesma API que o app já usava */
+const db = {
+  doc: path => { const r = doc(fs, path); return { set: d => setDoc(r, d), update: d => updateDoc(r, d), delete: () => deleteDoc(r) }; },
+  collection: col => ({ onSnapshot: (cb, err) => onSnapshot(collection(fs, col), cb, err) })
+};
+
+const MEMBERS = Object.keys(MEMBER_EMAILS);
+const LBL = { n: "Não iniciada", e: "Aprendendo", d: "Dominada" };
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let songs = [], pool = [], reh = [], me = "", filter = "all", editSong = null, editReh = null, unsubs = [];
+const loaded = { songs: false, pool: false, reh: false };
+const empty = { songs: false, pool: false, reh: false };
+
+function status(msg) { const s = $("status"); s.hidden = !msg; s.textContent = msg || ""; }
+
+/* ---------- login ---------- */
+$("login").addEventListener("click", async () => {
+  const p = new GoogleAuthProvider();
+  try { await signInWithPopup(auth, p); }
+  catch (e) { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") signInWithRedirect(auth, p); else $("gateMsg").textContent = "Não foi possível entrar: " + e.message; }
+});
+const doLogout = () => signOut(auth);
+$("logout2").addEventListener("click", doLogout);
+$("who").addEventListener("click", e => { if (e.target.closest("[data-logout]")) doLogout(); });
+
+onAuthStateChanged(auth, user => {
+  unsubs.forEach(u => u()); unsubs = [];
+  const email = (user?.email || "").toLowerCase();
+  me = user ? (MEMBERS.find(m => MEMBER_EMAILS[m].toLowerCase() === email) || "") : "";
+  const ok = !!me;
+  document.body.dataset.auth = ok ? "ok" : "";
+  $("gate").hidden = ok; $("app").hidden = !ok;
+  $("login").hidden = !!user; $("logout2").hidden = !user || ok;
+  $("gateMsg").textContent = !user ? "Entre com a sua conta Google para acessar o repertório, o pool e os ensaios."
+    : `O e-mail ${user.email} não está na lista da banda. Peça para incluírem você em config.js e firestore.rules.`;
+  $("who").innerHTML = ok ? `<b>${esc(me)}</b><button class="btn ghost sm" data-logout>Sair</button>` : "";
+  if (ok) start();
+});
+
+/* ---------- abas ---------- */
+function showTab(t) {
+  if (!["repertorio", "pool", "ensaios"].includes(t)) t = "repertorio";
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.id !== t);
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.tab; showTab(b.dataset.tab); }));
+addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1));
+
+/* ---------- ordenação ---------- */
+const sortS = { k: "order", d: 1 }, sortP = { k: "votes", d: -1 };
+const DEF = { songs: { k: "order", d: 1 }, pool: { k: "votes", d: -1 } };
+const TEXT = new Set(["title", "key", "by"]);
+function th(label, key, S, cls = "") {
+  const on = S.k === key;
+  return `<th class="${cls}" aria-sort="${on ? (S.d > 0 ? "ascending" : "descending") : "none"}"><button class="sort" data-sort="${key}" title="Ordenar por ${esc(label)}">${esc(label)}<span class="ar">${on ? (S.d > 0 ? "↑" : "↓") : "↕"}</span></button></th>`;
+}
+const memTh = S => MEMBERS.map(m => th(m + (m === me ? " (você)" : ""), "m:" + m, S, m === me ? "mine-col" : "")).join("");
+function toggleSort(S, def, key) {
+  if (S.k === key) { const first = TEXT.has(key) ? 1 : -1; if (S.d === first) S.d = -first; else { S.k = def.k; S.d = def.d; } }
+  else { S.k = key; S.d = TEXT.has(key) ? 1 : -1; }
+}
+const cmpTxt = (a, b) => String(a || "").localeCompare(String(b || ""), "pt", { sensitivity: "base", numeric: true });
+$("songHead").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (b) { toggleSort(sortS, DEF.songs, b.dataset.sort); renderSongs(); } });
+$("poolHead").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (b) { toggleSort(sortP, DEF.pool, b.dataset.sort); renderPool(); } });
+
+/* ---------- repertório ---------- */
+const st = (s, m) => { const v = s["s_" + m]; return v === "d" || v === "e" ? v : "n"; };
+function overall(s) { const v = MEMBERS.map(m => st(s, m)); if (v.every(x => x === "d")) return "ready"; if (v.includes("n")) return "solo"; return "rehe"; }
+const OV = { ready: "Pronta pro show", rehe: "Em ensaio", solo: "Estudo individual" };
+const FILTERS = [["all", "Todas"], ["ready", "Prontas"], ["rehe", "Em ensaio"], ["solo", "Estudo individual"], ["mine", "Minhas pendências"]];
+function renderStats() {
+  const n = songs.length, c = { ready: 0, rehe: 0, solo: 0 }; songs.forEach(s => c[overall(s)]++);
+  $("stTotal").textContent = n; $("stReady").textContent = c.ready; $("stRehe").textContent = c.rehe; $("stSolo").textContent = c.solo;
+  $("meter").innerHTML = n ? `<i style="width:${c.ready / n * 100}%;background:var(--ok)"></i><i style="width:${c.rehe / n * 100}%;background:var(--mid)"></i>` : "";
+}
+function renderFilters() {
+  const c = { all: songs.length, ready: 0, rehe: 0, solo: 0, mine: 0 };
+  songs.forEach(s => { c[overall(s)]++; if (me && st(s, me) !== "d") c.mine++; });
+  $("filters").innerHTML = FILTERS.map(([k, l]) => `<button data-f="${k}" aria-pressed="${filter === k}">${l}<small>${c[k]}</small></button>`).join("");
+}
+$("filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; renderSongs(); } });
+$("q").addEventListener("input", renderSongs);
+function cell(s, m) {
+  const v = st(s, m);
+  if (m === me) return `<td class="mine-col"><div class="cellsel"><span class="dot ${v}"></span><select class="sel" data-song="${esc(s.id)}" aria-label="Seu status em ${esc(s.title)}">${["n", "e", "d"].map(k => `<option value="${k}"${k === v ? " selected" : ""}>${LBL[k]}</option>`).join("")}</select></div></td>`;
+  return `<td><span class="pill" title="${m}: ${LBL[v]}"><span class="dot ${v}"></span><span class="lb">${LBL[v]}</span></span></td>`;
+}
+function renderSongs() {
+  renderFilters();
+  $("songHead").innerHTML = th("Música", "title", sortS, "c1") + th("Tom", "key", sortS) + memTh(sortS) + th("Geral", "geral", sortS);
+  const q = $("q").value.trim().toLowerCase();
+  const RK = { n: 0, e: 1, d: 2 }, GR = { solo: 0, rehe: 1, ready: 2 }, k = sortS.k;
+  const val = s => k === "title" ? s.title : k === "key" ? s.key : k === "geral" ? GR[overall(s)] : k.startsWith("m:") ? RK[st(s, k.slice(2))] : (s.order ?? 0);
+  let list = songs.slice().sort((a, b) => {
+    const x = val(a), y = val(b);
+    if (k === "key" && !x !== !y) return !x ? 1 : -1;
+    const c = TEXT.has(k) ? cmpTxt(x, y) : x - y;
+    return c * sortS.d || (a.order ?? 0) - (b.order ?? 0);
+  });
+  if (filter === "mine") list = list.filter(s => st(s, me) !== "d"); else if (filter !== "all") list = list.filter(s => overall(s) === filter);
+  if (q) list = list.filter(s => (s.title + " " + (s.artist || "")).toLowerCase().includes(q));
+  $("songs").innerHTML = list.length ? list.map(s => {
+    const o = overall(s);
+    return `<tr data-id="${esc(s.id)}">
+    <td class="c1"><button class="name" data-edit>${esc(s.title)}</button><div class="art">${esc(s.artist)}</div>${s.notes ? `<div class="note">${esc(s.notes)}</div>` : ""}</td>
+    <td class="key">${esc(s.key) || "–"}</td>${MEMBERS.map(m => cell(s, m)).join("")}<td><span class="tag ${o}">${OV[o]}</span></td></tr>`;
+  }).join("") : `<tr><td colspan="${MEMBERS.length + 3}" class="empty">${loaded.songs ? "Nenhuma música aqui." : "Carregando…"}</td></tr>`;
+}
+$("songs").addEventListener("change", e => {
+  const sel = e.target.closest("select[data-song]"); if (!sel) return;
+  const s = songs.find(x => x.id === sel.dataset.song); if (!s) return;
+  s["s_" + me] = sel.value; renderStats(); renderSongs(); write(db.doc("songs/" + s.id).update({ ["s_" + me]: sel.value }));
+});
+$("songs").addEventListener("click", e => { if (!e.target.closest("[data-edit]")) return; const s = songs.find(x => x.id === e.target.closest("tr").dataset.id); if (s) openSong(s); });
+function openSong(s) {
+  editSong = s || null; $("dlgSongT").textContent = s ? "Editar música" : "Nova música";
+  $("sTitle").value = s?.title || ""; $("sArtist").value = s?.artist || ""; $("sKey").value = s?.key || ""; $("sNotes").value = s?.notes || ""; $("sDel").hidden = !s; $("dlgSong").showModal();
+}
+$("addSong").addEventListener("click", () => openSong(null));
+const newSong = d => { const docu = { ...d, order: Math.max(0, ...songs.map(s => s.order || 0)) + 1 }; MEMBERS.forEach(m => docu["s_" + m] = "n"); return write(db.doc("songs/" + uid()).set(docu)); };
+$("fSong").addEventListener("submit", e => {
+  e.preventDefault();
+  const d = { title: $("sTitle").value.trim(), artist: $("sArtist").value.trim(), key: $("sKey").value.trim(), notes: $("sNotes").value.trim() }; if (!d.title) return;
+  if (editSong) write(db.doc("songs/" + editSong.id).update(d)); else newSong(d);
+  $("dlgSong").close(); e.target.reset();
+});
+$("sDel").addEventListener("click", async () => { const s = editSong; $("dlgSong").close(); if (await confirmBox("Excluir música?", `"${s.title}" sai do repertório.`, "Excluir")) write(db.doc("songs/" + s.id).delete()); });
+
+/* ---------- pool ---------- */
+const voted = (p, m) => p["v_" + m] === true;
+const nVotes = p => MEMBERS.filter(m => voted(p, m)).length;
+const MAJ = Math.ceil((MEMBERS.length + 1) / 2);
+function renderPool() {
+  $("poolHead").innerHTML = th("Música", "title", sortP, "c1") + th("Sugerida por", "by", sortP) + memTh(sortP) + th("Votos", "votes", sortP) + "<th></th>";
+  const k = sortP.k, val = p => k === "title" ? p.title : k === "by" ? p.by : k === "votes" ? nVotes(p) : voted(p, k.slice(2)) ? 1 : 0;
+  const open = pool.filter(p => !p.status || p.status === "analise").sort((a, b) => { const x = val(a), y = val(b); const c = TEXT.has(k) ? cmpTxt(x, y) : x - y; return c * sortP.d || (a.created || 0) - (b.created || 0); });
+  const old = pool.filter(p => p.status && p.status !== "analise");
+  $("poolList").innerHTML = open.length ? open.map(p => {
+    const n = nVotes(p);
+    return `<tr data-id="${esc(p.id)}">
+    <td class="c1"><div class="name">${esc(p.title)}</div><div class="art">${esc(p.artist)}</div>${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ""}</td>
+    <td class="art">${esc(p.by) || "–"}</td>
+    ${MEMBERS.map(m => m === me ? `<td class="mine-col"><input type="checkbox" class="chk" data-act="vote" ${voted(p, m) ? "checked" : ""} aria-label="Votar em ${esc(p.title)}"></td>` : `<td>${voted(p, m) ? '<span class="pill"><span class="dot d"></span><span class="lb">Votou</span></span>' : '<span class="pill art">–</span>'}</td>`).join("")}
+    <td class="votes">${n}<small>/${MEMBERS.length}</small></td>
+    <td><div class="acts">${n >= MAJ ? '<button class="btn sm" data-act="promote">Promover</button>' : ""}<button class="btn ghost sm" data-act="drop">Descartar</button></div></td></tr>`;
+  }).join("") : `<tr><td colspan="${MEMBERS.length + 4}" class="empty">${loaded.pool ? "Nenhuma sugestão em aberto." : "Carregando…"}</td></tr>`;
+  $("poolOldBox").hidden = !old.length; $("poolOldSum").textContent = `Histórico (${old.length})`;
+  $("poolOld").innerHTML = old.map(p => `<tr data-id="${esc(p.id)}"><td><b>${esc(p.title)}</b> <span class="art">· ${esc(p.artist)}</span></td><td class="art">${p.status === "promovida" ? "Promovida ao repertório" : "Descartada"} · ${nVotes(p)} voto(s)</td><td><div class="acts">${p.status === "descartada" ? '<button class="btn ghost sm" data-act="reopen">Reabrir</button>' : ""}</div></td></tr>`).join("");
+}
+async function poolAct(e) {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const p = pool.find(x => x.id === b.closest("tr").dataset.id); if (!p) return; const a = b.dataset.act;
+  if (a === "vote") { if (e.type !== "change") return; const v = b.checked; p["v_" + me] = v; renderPool(); write(db.doc("pool/" + p.id).update({ ["v_" + me]: v })); }
+  if (e.type !== "click") return;
+  if (a === "drop" && await confirmBox("Descartar sugestão?", `"${p.title}" vai para o histórico.`, "Descartar")) write(db.doc("pool/" + p.id).update({ status: "descartada" }));
+  if (a === "reopen") write(db.doc("pool/" + p.id).update({ status: "analise" }));
+  if (a === "promote" && await confirmBox("Promover ao repertório?", `"${p.title}" entra no repertório com todos em "Não iniciada".`, "Promover")) {
+    await newSong({ title: p.title, artist: p.artist || "", key: "", notes: p.notes || "" }); write(db.doc("pool/" + p.id).update({ status: "promovida" }));
+  }
+}
+["click", "change"].forEach(t => { $("poolList").addEventListener(t, poolAct); $("poolOld").addEventListener(t, poolAct); });
+$("addPool").addEventListener("click", () => $("dlgPool").showModal());
+$("fPool").addEventListener("submit", e => {
+  e.preventDefault();
+  const d = { title: $("pTitle").value.trim(), artist: $("pArtist").value.trim(), notes: $("pNotes").value.trim(), by: me, status: "analise", created: Date.now() }; if (!d.title) return;
+  d["v_" + me] = true; write(db.doc("pool/" + uid()).set(d)); $("dlgPool").close(); e.target.reset();
+});
+
+/* ---------- ensaios ---------- */
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], DIA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const RS = { "": "Sem resposta", sim: "Vou", nao: "Não vou", talvez: "Talvez" };
+const colHead = first => `<th class="c1">${first}</th>${MEMBERS.map(m => `<th class="${m === me ? "mine-col" : ""}">${m}${m === me ? " (você)" : ""}</th>`).join("")}`;
+function rehRow(r, past) {
+  const [y, m, d] = r.date.split("-").map(Number); const wd = DIA[new Date(y, m - 1, d).getDay()];
+  return `<tr data-id="${esc(r.id)}"><td class="c1"><button class="name dt" data-edit>${wd}, ${d} ${MES[m - 1]}${r.time ? ` · ${esc(r.time)}` : ""}</button><div class="art">${r.place ? esc(r.place) : "Local a definir"}</div>${r.notes ? `<div class="note">${esc(r.notes)}</div>` : ""}</td>
+  ${MEMBERS.map(mm => {
+    const v = r["r_" + mm] || "";
+    if (mm === me && !past) return `<td class="mine-col"><select class="sel" data-rsvp aria-label="Sua presença">${Object.entries(RS).map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${l}</option>`).join("")}</select></td>`;
+    return `<td class="rs ${esc(v)}">${v ? RS[v] || esc(v) : "–"}</td>`;
+  }).join("")}</tr>`;
+}
+function renderReh() {
+  const t = today();
+  $("rehHead").innerHTML = colHead("Data e local");
+  const up = reh.filter(r => r.date >= t).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+  const past = reh.filter(r => r.date < t).sort((a, b) => b.date.localeCompare(a.date));
+  $("rehList").innerHTML = up.length ? up.map(r => rehRow(r, false)).join("") : `<tr><td colspan="${MEMBERS.length + 1}" class="empty">${loaded.reh ? "Nenhum ensaio marcado." : "Carregando…"}</td></tr>`;
+  $("rehOldBox").hidden = !past.length; $("rehOldSum").textContent = `Ensaios passados (${past.length})`; $("rehOld").innerHTML = past.map(r => rehRow(r, true)).join("");
+  const f = songs.filter(s => overall(s) === "rehe").sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  $("focus").hidden = !f.length; $("focusList").innerHTML = f.map(s => `<li>${esc(s.title)} <span class="art">· ${esc(s.artist)}</span></li>`).join("");
+}
+$("rehList").addEventListener("change", e => {
+  const sel = e.target.closest("[data-rsvp]"); if (!sel) return;
+  const r = reh.find(x => x.id === sel.closest("tr").dataset.id); if (!r) return;
+  const v = sel.value || null; r["r_" + me] = v; renderReh(); write(db.doc("rehearsals/" + r.id).update({ ["r_" + me]: v }));
+});
+const rehEdit = e => { if (!e.target.closest("[data-edit]")) return; const r = reh.find(x => x.id === e.target.closest("tr").dataset.id); if (r) openReh(r); };
+$("rehList").addEventListener("click", rehEdit); $("rehOld").addEventListener("click", rehEdit);
+function openReh(r) {
+  editReh = r || null; $("dlgRehT").textContent = r ? "Editar ensaio" : "Novo ensaio";
+  $("rDate").value = r?.date || ""; $("rTime").value = r?.time || ""; $("rPlace").value = r?.place || ""; $("rNotes").value = r?.notes || ""; $("rDel").hidden = !r; $("dlgReh").showModal();
+}
+$("addReh").addEventListener("click", () => openReh(null));
+$("fReh").addEventListener("submit", e => {
+  e.preventDefault();
+  const d = { date: $("rDate").value, time: $("rTime").value, place: $("rPlace").value.trim(), notes: $("rNotes").value.trim() }; if (!d.date) return;
+  if (editReh) write(db.doc("rehearsals/" + editReh.id).update(d)); else write(db.doc("rehearsals/" + uid()).set(d));
+  $("dlgReh").close(); e.target.reset();
+});
+$("rDel").addEventListener("click", async () => { const r = editReh; $("dlgReh").close(); if (await confirmBox("Excluir ensaio?", "O ensaio e as confirmações somem.", "Excluir")) write(db.doc("rehearsals/" + r.id).delete()); });
+
+/* ---------- importação inicial ---------- */
+function checkSeed() { $("seedBox").hidden = !(empty.songs && empty.pool && empty.reh); }
+$("seedBtn").addEventListener("click", async () => {
+  $("seedBtn").disabled = true;
+  try {
+    const data = await (await fetch("seed.json", { cache: "no-store" })).json();
+    const batch = writeBatch(fs);
+    for (const [col, docs] of Object.entries(data)) for (const [id, d] of Object.entries(docs)) batch.set(doc(fs, col, id), d);
+    await batch.commit();
+  } catch (e) { status("Falha ao importar: " + e.message); $("seedBtn").disabled = false; }
+});
+
+/* ---------- helpers ---------- */
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+function confirmBox(t, p, ok = "Confirmar") {
+  return new Promise(res => { const d = $("dlgOk"); $("okT").textContent = t; $("okP").textContent = p; $("okBtn").textContent = ok; d.returnValue = ""; d.showModal(); d.addEventListener("close", () => res(d.returnValue === "yes"), { once: true }); });
+}
+async function write(p) { try { await p; } catch (err) { status("Não deu para salvar (" + (err?.code || err?.message || "erro") + ")."); } }
+function renderAll() { renderStats(); renderSongs(); renderPool(); renderReh(); }
+
+/* ---------- dados em tempo real ---------- */
+function start() {
+  renderAll();
+  const timer = setTimeout(() => { if (!loaded.songs) status("Os dados estão demorando para carregar. Verifique sua conexão."); }, 10000);
+  const sub = (col, key, set) => db.collection(col).onSnapshot(snap => {
+    set(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    loaded[key] = true;
+    if (!snap.metadata.fromCache) { empty[key] = snap.empty; checkSeed(); }
+    if (key === "songs") { clearTimeout(timer); status(""); }
+    if (!document.activeElement?.matches("select[data-song],select[data-rsvp]")) renderAll();
+  }, err => { clearTimeout(timer); status("Erro ao carregar dados: " + (err?.code || err?.message || "")); });
+  unsubs = [sub("songs", "songs", v => songs = v), sub("pool", "pool", v => pool = v), sub("rehearsals", "reh", v => reh = v)];
+}
+</script>
+</body>
+</html>

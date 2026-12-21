@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Mantenha esta lista igual a MEMBERS em public/config.js (e-mails em minúsculas).
+    function band() {
+      return {
+        'email-do-alexandre@gmail.com': 'Alexandre',
+        'email-do-rafa@gmail.com': 'Rafa',
+        'email-do-arthuro@gmail.com': 'Arthuro',
+        'email-do-luiz@gmail.com': 'Luiz'
+      };
+    }
+
+    function isMember() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in band();
+    }
+
+    function me() {
+      return band()[request.auth.token.email.lower()];
+    }
+
+    // true se a alteração mexe no campo de outro integrante (ex.: s_Rafa quando quem grava é o Luiz)
+    function touchesOthers(prefix) {
+      let all = [prefix + 'Alexandre', prefix + 'Rafa', prefix + 'Arthuro', prefix + 'Luiz'];
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(all.removeAll([prefix + me()]));
+    }
+
+    // Repertório: s_<nome> = status de cada um ("n" | "e" | "d")
+    match /songs/{id} {
+      allow read, create, delete: if isMember();
+      allow update: if isMember() && !touchesOthers('s_');
+    }
+
+    // Pool: v_<nome> = voto de cada um (true/false)
+    match /pool/{id} {
+      allow read, create, delete: if isMember();
+      allow update: if isMember() && !touchesOthers('v_');
+    }
+
+    // Ensaios: r_<nome> = presença de cada um ("sim" | "nao" | "talvez" | null)
+    match /rehearsals/{id} {
+      allow read, create, delete: if isMember();
+      allow update: if isMember() && !touchesOthers('r_');
+    }
+  }
+}
