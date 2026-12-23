@@ -4,12 +4,13 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // Mantenha esta lista igual a MEMBERS em public/config.js (e-mails em minúsculas).
+    // Os '...@pendente.invalid' são marcadores: o domínio .invalid não existe, então ninguém entra com eles.
     function band() {
       return {
-        'email-do-alexandre@gmail.com': 'Alexandre',
-        'email-do-rafa@gmail.com': 'Rafa',
-        'email-do-arthuro@gmail.com': 'Arthuro',
-        'email-do-luiz@gmail.com': 'Luiz'
+        'pendente-alexandre@pendente.invalid': 'Alexandre',
+        'sampogna.rafael@gmail.com': 'Rafa',
+        'pendente-arthuro@pendente.invalid': 'Arthuro',
+        'pendente-luiz@pendente.invalid': 'Luiz'
       };
     }
 
