@@ -6,7 +6,8 @@ Repertório, pool de músicas e ensaios da banda. É HTML e JS puros, sem build.
 firebase.json        hospedagem + regras
 firestore.rules      quem pode ler e gravar
 public/index.html    o app
-public/config.js     config do Firebase + e-mails dos integrantes
+public/config.js     e-mails dos integrantes (reexporta o firebaseConfig)
+public/firebase-config.example.js   modelo do firebaseConfig (o real é gerado no deploy)
 public/seed.json     dados exportados da versão anterior (importação única)
 ```
 
@@ -15,7 +16,7 @@ public/seed.json     dados exportados da versão anterior (importação única)
 1. Em https://console.firebase.google.com, clique em **Criar projeto**. O Google Analytics pode ficar desligado.
 2. Vá em **Build › Authentication › Get started** e ative o provedor **Google**.
 3. Vá em **Build › Firestore Database › Create database**, escolha o **modo de produção** e a região `southamerica-east1` (São Paulo).
-4. Vá em **Configurações do projeto › Seus apps** e clique em **</>** (App da Web). Copie o `firebaseConfig` para `public/config.js`.
+4. Vá em **Configurações do projeto › Seus apps** e clique em **</>** (App da Web). Guarde o `firebaseConfig`: ele vai para o secret `FIREBASE_WEB_CONFIG` (passo 3).
 
 ## 2. Cadastrar os integrantes
 
@@ -32,19 +33,21 @@ O workflow `.github/workflows/deploy.yml` publica o site e as `firestore.rules` 
 
 Configuração, uma vez só:
 
-1. No `.firebaserc`, troque `SEU-PROJETO` pelo ID do projeto (o mesmo `projectId` do `config.js`).
+1. O `.firebaserc` já aponta para o projeto `band-manager-a972f`.
 2. Crie a conta de serviço que o GitHub vai usar:
    - No Google Cloud Console do projeto, vá em **IAM e administrador › Contas de serviço › Criar conta de serviço** e dê o nome `github-deploy`.
    - Dê a ela os papéis **Firebase Admin** e **Service Usage Consumer**.
    - Abra a conta criada e vá em **Chaves › Adicionar chave › JSON**. O arquivo é baixado.
 3. No GitHub, vá em **Settings › Secrets and variables › Actions › New repository secret**, crie o secret `FIREBASE_SERVICE_ACCOUNT` e cole o conteúdo **inteiro** do JSON.
-4. Apague o JSON do seu computador. Ele nunca deve entrar no repositório (o `.gitignore` já bloqueia os nomes comuns).
+4. Crie também o secret `FIREBASE_WEB_CONFIG` com o `firebaseConfig` em **JSON** (chaves entre aspas, sem `const` nem `;`). O deploy gera `public/firebase-config.js` a partir dele. O config não é segredo de verdade, porque vai para o navegador de todo mundo; como secret, ele só fica fora do repositório.
+5. Apague o JSON da conta de serviço do seu computador. Ele nunca deve entrar no repositório (o `.gitignore` já bloqueia os nomes comuns).
 
-O app fica em `https://SEU-PROJETO.web.app`.
+O app fica em `https://band-manager-a972f.web.app`.
 
 Para publicar à mão, sem o Actions:
 
 ```bash
+cp public/firebase-config.example.js public/firebase-config.js   # e preencha
 npm i -g firebase-tools
 firebase login
 firebase deploy
@@ -67,6 +70,7 @@ Entre com a sua conta Google. Com o banco vazio, aparece o botão **"Importar da
 ## Rodar localmente
 
 ```bash
+cp public/firebase-config.example.js public/firebase-config.js   # e preencha (fica fora do git)
 firebase serve --only hosting   # http://localhost:5000
 ```
 

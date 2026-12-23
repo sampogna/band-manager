@@ -8,3 +8,6 @@ node_modules/
 *service-account*.json
 sa.json
 *-firebase-adminsdk-*.json
+
+# gerado no deploy a partir do secret FIREBASE_WEB_CONFIG
+public/firebase-config.js
