@@ -1,8 +1,9 @@
 name: Deploy (Firebase)
 
 # Publica o site (Hosting) e as regras do Firestore a cada push na main.
-# Enquanto o secret FIREBASE_SERVICE_ACCOUNT ou o .firebaserc não estiverem
-# configurados, o job só registra um aviso e termina sem erro.
+# Precisa de dois secrets: FIREBASE_SERVICE_ACCOUNT (JSON da conta de serviço)
+# e FIREBASE_WEB_CONFIG (JSON do firebaseConfig do app web).
+# Enquanto algum faltar, o job só registra um aviso e termina sem erro.
 
 on:
   push:
@@ -23,10 +24,15 @@ jobs:
         id: check
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CFG: ${{ secrets.FIREBASE_WEB_CONFIG }}
         run: |
           skip=false
           if [ -z "$SA" ]; then
             echo "::notice::Secret FIREBASE_SERVICE_ACCOUNT não configurado. Deploy pulado."
+            skip=true
+          fi
+          if [ -z "$CFG" ]; then
+            echo "::notice::Secret FIREBASE_WEB_CONFIG não configurado. Deploy pulado."
             skip=true
           fi
           if grep -q "SEU-PROJETO" .firebaserc; then
@@ -40,6 +46,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Gerar public/firebase-config.js
+        if: steps.check.outputs.skip != 'true'
+        env:
+          CFG: ${{ secrets.FIREBASE_WEB_CONFIG }}
+        run: |
+          node -e '
+            const c = JSON.parse(process.env.CFG);
+            for (const k of ["apiKey", "authDomain", "projectId", "appId"])
+              if (!c[k]) { console.error("::error::FIREBASE_WEB_CONFIG sem o campo " + k); process.exit(1); }
+            require("fs").writeFileSync("public/firebase-config.js",
+              "export const firebaseConfig = " + JSON.stringify(c, null, 2) + ";\n");
+          '
 
       - name: Deploy (hosting + firestore.rules)
         if: steps.check.outputs.skip != 'true'
