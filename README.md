@@ -72,6 +72,8 @@ Entre com a sua conta Google. Com o banco vazio, aparece o botão **"Importar da
 
 São listas de texto livre, sem ligação com o repertório, o pool ou os ensaios. Cada uma tem músicas e blocos ("Bloco 1", "Intervalo", "Bis"), todos com anotação opcional. A ordem muda arrastando ou pelos botões ↑ ↓, e **Copiar para WhatsApp** gera a lista numerada em texto. Cada setlist tem link próprio (`#setlists/<id>`).
 
+**Comentários** podem ser feitos em um item (💬) ou na lista toda (**Comentar**), para a banda ou para um integrante. Os abertos aparecem na própria lista, com destaque para quem os recebeu, e podem ser marcados como resolvidos. Ao duplicar uma setlist, a cópia leva só os comentários em aberto. **Copiar para WhatsApp** não inclui comentários.
+
 **Importar lista** aceita uma música por linha, no mesmo formato que o app copia. Número, artista e duração são opcionais, e o artista vem depois de um travessão (—):
 
 ```
@@ -81,7 +83,7 @@ São listas de texto livre, sem ligação com o repertório, o pool ou os ensaio
 3. Aluga-Se — Raul Seixas (2:38)
 ```
 
-No Firestore, cada documento de `setlists` guarda `name`, `by`, `created` e `items`, um mapa `{ id: { type, text, artist, dur, note, order } }`. `dur` fica em segundos. Por ser um mapa, duas pessoas podem mexer em itens diferentes ao mesmo tempo sem uma apagar o trabalho da outra.
+No Firestore, cada documento de `setlists` guarda `name`, `by`, `created` e `items`, um mapa `{ id: { type, text, artist, dur, note, order } }`. `dur` fica em segundos. Os comentários ficam em `comments`, um mapa `{ id: { item, text, by, to, at, done } }`, em que `item` vazio é a lista toda e `to` vazio é a banda toda. Por ser um mapa, duas pessoas podem mexer em itens diferentes ao mesmo tempo sem uma apagar o trabalho da outra.
 
 ## Rodar localmente
 

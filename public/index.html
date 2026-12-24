@@ -195,7 +195,21 @@ details.old summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:
 .sl .tx b{font-weight:600}
 .sl .tx small{display:block;color:var(--mute);font-size:13px}
 .sl .num{width:24px;flex:none;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
-.sl .dur{flex:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.sl .dur{font-variant-numeric:tabular-nums;white-space:nowrap}
+#setItems li[data-id]{flex-wrap:wrap}
+#setItems .tx{flex:1 1 0}
+#setActs{flex-wrap:wrap;justify-content:flex-start}
+.cms{display:grid;gap:2px;width:100%;border:0;background:none;padding:2px 4px 6px 72px;text-align:left;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.cms span{border-left:2px solid var(--line);padding-left:8px}
+.cms .forme{border-color:var(--acc);background:var(--accbg)}
+#setCms{padding:0 0 12px}
+.cmList{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:40vh;overflow-y:auto}
+.cmList li{border-left:2px solid var(--line);padding-left:10px;font-size:14px;overflow-wrap:anywhere}
+.cmList li.forme{border-color:var(--acc)}
+.cmList .meta{color:var(--mute);font-size:12px}
+.cmList .txt{white-space:pre-wrap}
+.cmList .done .txt{color:var(--mute);text-decoration:line-through}
+.cmList button{border:0;background:none;padding:0 12px 0 0;color:var(--acc);font-size:13px;font-weight:500;min-height:30px}
 .sl .block{background:var(--sub)}
 .sl .block .tx b{font-size:13px;color:var(--mute)}
 .sl .grab,.sl .mv{border:0;background:none;color:var(--mute);width:32px;height:36px;padding:0;flex:none;border-radius:6px}
@@ -222,10 +236,12 @@ details.old summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:
       <div><h1 id="setName"></h1><p id="setCount"></p></div>
       <div class="acts" id="setActs">
         <button class="btn sm" id="setCopy">Copiar para WhatsApp</button>
+        <button class="btn ghost sm" id="setCm">Comentar</button>
         <button class="btn ghost sm" id="setDup">Duplicar</button>
         <button class="btn ghost sm" id="setEdit">Editar</button>
       </div>
     </div>
+    <button class="cms" id="setCms" hidden></button>
     <ol class="sl" id="setItems"></ol>
     <form class="slAdd" id="fAdd">
       <input id="aText" placeholder="Música, bloco ou pausa" aria-label="Música, bloco ou pausa" autocomplete="off">
@@ -233,7 +249,7 @@ details.old summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:
       <button type="button" class="btn ghost" id="addBlock">Adicionar bloco</button>
       <button type="button" class="btn ghost" id="impOpen">Importar lista</button>
     </form>
-    <p class="hint" id="setHint">Enter adiciona uma música. Para incluir várias de uma vez, use Importar lista. Toque em um item para editar ou anotar.</p>
+    <p class="hint" id="setHint">Enter adiciona uma música. Para incluir várias de uma vez, use Importar lista. Toque em um item para editar, ou em 💬 para comentar.</p>
   </div>
 </section>
 </main>
@@ -290,6 +306,13 @@ dialog input,dialog textarea{border:1px solid var(--line);border-radius:6px;padd
   <label>Músicas<textarea id="impText" rows="10" required placeholder="1. Plush — Stone Temple Pilots (5:10)&#10;2. Na Sua Estante — Pitty (3:42)"></textarea></label>
   <div class="row"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Importar</button></div>
 </form></dialog>
+<dialog id="dlgCm"><form id="fCm">
+  <h3 id="cmT"></h3>
+  <ul class="cmList" id="cmList"></ul>
+  <label>Novo comentário<textarea id="cmText" rows="2" required placeholder="ex.: atenção na entrada do refrão"></textarea></label>
+  <label>Para quem<select class="sel" id="cmTo"></select></label>
+  <div class="row"><button type="button" class="btn ghost" data-close>Fechar</button><button class="btn">Comentar</button></div>
+</form></dialog>
 <dialog id="dlgOk"><form method="dialog">
   <h3 id="okT">Tem certeza?</h3><p id="okP"></p>
   <div class="row"><button class="btn ghost" value="no">Cancelar</button><button class="btn" value="yes" id="okBtn">Confirmar</button></div>
@@ -318,7 +341,7 @@ const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 let songs = [], pool = [], reh = [], me = "", filter = "all", editSong = null, editReh = null, unsubs = [];
-let setlists = [], openId = "", editSet = null, editItem = null, dragging = false;
+let setlists = [], openId = "", editSet = null, editItem = null, dragging = false, cmItem = "";
 const loaded = { songs: false, pool: false, reh: false, sets: false };
 const empty = { songs: false, pool: false, reh: false };
 
@@ -526,7 +549,9 @@ $("rDel").addEventListener("click", async () => { const r = editReh; $("dlgReh")
 
 /* ---------- setlists ----------
    items é um mapa { id: { type: "song" | "block", text, artist, dur, note, order } }, e não uma lista:
-   assim cada gravação mexe só no item alterado e duas pessoas podem editar juntas. */
+   assim cada gravação mexe só no item alterado e duas pessoas podem editar juntas.
+   comments segue a mesma ideia: { id: { item, text, by, to, at, done } }.
+   item "" = comentário da lista toda; to "" = para toda a banda. */
 function itemsOf(l) {
   return Object.entries(l.items || {}).map(([id, i]) => ({ id, ...i })).filter(i => i.text)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.id < b.id ? -1 : 1));
@@ -550,13 +575,41 @@ function parseLine(line) {
   return { type: "song", text, artist, dur, note };
 }
 const parseList = t => t.split(/\r?\n/).map(parseLine).filter(i => i.text);
+/* comentários de um item, abertos primeiro; sem o segundo argumento, os de itens que ainda existem */
+function commentsOf(l, item) {
+  return Object.entries(l.comments || {}).map(([id, c]) => ({ id, ...c }))
+    .filter(c => c.text && (item === undefined ? !c.item || l.items?.[c.item]?.text : (c.item || "") === item))
+    .sort((a, b) => !!a.done - !!b.done || (a.at || 0) - (b.at || 0));
+}
+const cmWho = c => esc(c.by) + (c.to ? ` → ${esc(c.to)}` : "");
+function openLines(l, item) { return commentsOf(l, item).filter(c => !c.done).map(c => `<span class="${c.to === me ? "forme" : ""}"><b>${cmWho(c)}:</b> ${esc(c.text)}</span>`).join(""); }
+function cmSummary(l) {
+  const open = commentsOf(l).filter(c => !c.done), mine = open.filter(c => c.to === me).length;
+  return open.length ? ` · 💬 ${open.length}${mine ? ` (${mine} para você)` : ""}` : "";
+}
+function renderComments() {
+  if (!$("dlgCm").open) return;
+  const l = currentSet(); if (!l || (cmItem && !l.items?.[cmItem])) return $("dlgCm").close();
+  const act = $("cmList").contains(document.activeElement) ? document.activeElement.dataset : null;
+  $("cmT").textContent = cmItem ? l.items[cmItem].text : l.name;
+  $("cmList").innerHTML = commentsOf(l, cmItem).map(c => { const d = new Date(c.at || 0); return `<li class="${c.done ? "done" : ""}${c.to === me ? " forme" : ""}">
+    <div class="meta">${cmWho(c)} · ${d.getDate()} ${MES[d.getMonth()]}${c.done ? " · resolvido" : ""}</div><div class="txt">${esc(c.text)}</div>
+    <button type="button" data-cm="${esc(c.id)}" data-do="done">${c.done ? "Reabrir" : "Resolver"}</button>${c.by === me ? `<button type="button" data-cm="${esc(c.id)}" data-do="del">Excluir</button>` : ""}</li>`; }).join("");
+  if (act?.cm) $("cmList").querySelector(`[data-cm="${act.cm}"][data-do="${act.do}"]`)?.focus();
+}
+function openComments(item) {
+  cmItem = item; $("cmText").value = "";
+  $("cmTo").innerHTML = `<option value="">Toda a banda</option>` + MEMBERS.map(m => `<option>${esc(m)}</option>`).join("");
+  $("dlgCm").showModal(); renderComments(); $("cmText").focus();
+}
 function currentSet() { return setlists.find(l => l.id === openId); }
 function renderSets() {
   if (dragging) return;
+  renderComments();
   $("setIndex").hidden = !!openId; $("setOpen").hidden = !openId;
   if (!openId) {
     const all = setlists.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
-    $("setList").innerHTML = all.length ? all.map(l => `<li><button class="tx" data-open="${esc(l.id)}"><b>${esc(l.name)}</b><small>${setSummary(l)}${l.by ? ` · criada por ${esc(l.by)}` : ""}</small></button></li>`).join("")
+    $("setList").innerHTML = all.length ? all.map(l => `<li><button class="tx" data-open="${esc(l.id)}"><b>${esc(l.name)}</b><small>${setSummary(l)}${cmSummary(l)}${l.by ? ` · criada por ${esc(l.by)}` : ""}</small></button><button class="btn ghost sm" data-dup="${esc(l.id)}" aria-label="Duplicar ${esc(l.name)}">Duplicar</button></li>`).join("")
       : `<li class="empty">${loaded.sets ? "Nenhuma setlist ainda. Crie a primeira." : "Carregando…"}</li>`;
     return;
   }
@@ -564,23 +617,26 @@ function renderSets() {
   ["setActs", "setItems", "fAdd", "setHint"].forEach(i => $(i).hidden = !l);
   $("setName").textContent = l ? l.name : loaded.sets ? "Setlist não encontrada" : "Carregando…";
   $("setCount").textContent = l ? setSummary(l) : loaded.sets ? "Ela pode ter sido excluída." : "";
+  const top = l ? openLines(l, "") : "";
+  $("setCms").hidden = !top; $("setCms").innerHTML = top;
   if (!l) return;
   const its = itemsOf(l); let n = 0;
   // redesenhar tira o foco do teclado: guarda onde estava para devolver no fim
   const act = $("setItems").contains(document.activeElement) ? document.activeElement : null, actId = act?.closest("li")?.dataset.id;
   $("setItems").innerHTML = its.length ? its.map((i, x) => {
-    const block = i.type === "block", name = esc(i.text);
+    const block = i.type === "block", name = esc(i.text), all = commentsOf(l, i.id).length, open = openLines(l, i.id);
+    const sub = [i.artist && `<span class="art">${esc(i.artist)}</span>`, i.dur && `<span class="dur">${fmtDur(i.dur)}</span>`].filter(Boolean).join(" · ");
     return `<li data-id="${esc(i.id)}" class="${block ? "block" : ""}"><button class="grab" data-drag tabindex="-1" aria-hidden="true">⠿</button>${block ? "" : `<span class="num">${++n}</span>`}
-    <button class="tx" data-item><b>${name}</b>${i.artist ? `<small class="art">${esc(i.artist)}</small>` : ""}${i.note ? `<small><i>${esc(i.note)}</i></small>` : ""}</button>${i.dur ? `<span class="dur">${fmtDur(i.dur)}</span>` : ""}
-    <button class="mv" data-mv="-1" aria-label="Subir ${name}"${x ? "" : " disabled"}>↑</button><button class="mv" data-mv="1" aria-label="Descer ${name}"${x < its.length - 1 ? "" : " disabled"}>↓</button></li>`;
+    <button class="tx" data-item><b>${name}</b>${sub ? `<small>${sub}</small>` : ""}${i.note ? `<small><i>${esc(i.note)}</i></small>` : ""}</button>
+    <button class="mv" data-cmt aria-label="Comentar ${name}${all ? ` (${all})` : ""}">💬</button>    <button class="mv" data-mv="-1" aria-label="Subir ${name}"${x ? "" : " disabled"}>↑</button><button class="mv" data-mv="1" aria-label="Descer ${name}"${x < its.length - 1 ? "" : " disabled"}>↓</button>${open ? `<button class="cms" data-cmt>${open}</button>` : ""}</li>`;
   }).join("") : `<li class="empty">Lista vazia. Escreva a primeira música abaixo.</li>`;
   const row = actId && [...$("setItems").children].find(x => x.dataset.id === actId);
-  if (row) ((act.dataset.mv && (row.querySelector(`[data-mv="${act.dataset.mv}"]:not(:disabled)`) || row.querySelector(".mv:not(:disabled)"))) || row.querySelector(".tx")).focus({ preventScroll: true });
+  if (row) ((act.dataset.mv && (row.querySelector(`[data-mv="${act.dataset.mv}"]:not(:disabled)`) || row.querySelector(".mv:not(:disabled)"))) || row.querySelector(act.matches("[data-cmt]") ? "[data-cmt]" : ".tx")).focus({ preventScroll: true });
 }
 const goSet = id => { location.hash = id ? "setlists/" + id : "setlists"; };
 const updSet = (l, d) => write(db.doc("setlists/" + l.id).update(d));
-function createSet(name, items) {
-  const id = uid(), d = { name, items, by: me, created: Date.now() };
+function createSet(name, items, comments = {}) {
+  const id = uid(), d = { name, items, comments, by: me, created: Date.now() };
   setlists.push({ id, ...d }); write(db.doc("setlists/" + id).set(d)); goSet(id);
 }
 function addItems(list) {
@@ -605,7 +661,9 @@ function setText(l) {
     return i.type === "block" ? `\n*${i.text}*${note}` : `${++n}. ${i.text}${i.artist ? ` — ${i.artist}` : ""}${i.dur ? ` (${fmtDur(i.dur)})` : ""}${note}`;
   }).join("\n");
 }
-$("setList").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) goSet(b.dataset.open); });
+$("setList").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) goSet(b.dataset.open);
+  const d = e.target.closest("[data-dup]"); if (d) dupSet(setlists.find(l => l.id === d.dataset.dup));
+});
 $("setBack").addEventListener("click", () => goSet(""));
 function openSetDlg(l) { editSet = l || null; $("dlgSetT").textContent = l ? "Editar setlist" : "Nova setlist"; $("lName").value = l?.name || ""; $("lDel").hidden = !l; $("dlgSet").showModal(); }
 $("addSet").addEventListener("click", () => openSetDlg(null));
@@ -620,9 +678,24 @@ $("lDel").addEventListener("click", async () => {
   const l = editSet; $("dlgSet").close();
   if (await confirmBox("Excluir setlist?", `"${l.name}" some para toda a banda.`, "Excluir")) { write(db.doc("setlists/" + l.id).delete()); goSet(""); }
 });
-$("setDup").addEventListener("click", () => {
-  const l = currentSet(); if (!l) return;
-  createSet(l.name + " (cópia)", structuredClone(l.items || {}));
+// a cópia leva os comentários em aberto; os resolvidos ficam só na original
+function dupSet(l) {
+  if (!l) return;
+  const open = Object.entries(l.comments || {}).filter(([, c]) => !c.done);
+  createSet(l.name + " (cópia)", structuredClone(l.items || {}), structuredClone(Object.fromEntries(open)));
+}
+$("setDup").addEventListener("click", () => dupSet(currentSet()));
+["setCm", "setCms"].forEach(i => $(i).addEventListener("click", () => openComments("")));
+$("fCm").addEventListener("submit", e => {
+  e.preventDefault();
+  const l = currentSet(), text = $("cmText").value.trim(); if (!l || !text) return;
+  const id = uid(), c = { item: cmItem, text, by: me, to: $("cmTo").value, at: Date.now(), done: false };
+  (l.comments ||= {})[id] = c; $("cmText").value = ""; $("cmTo").value = ""; renderSets(); updSet(l, { ["comments." + id]: c });
+});
+$("cmList").addEventListener("click", e => {
+  const b = e.target.closest("[data-cm]"), l = currentSet(), c = b && l?.comments?.[b.dataset.cm]; if (!c) return;
+  const k = "comments." + b.dataset.cm;
+  if (b.dataset.do === "done") updSet(l, { [k + ".done"]: !c.done }); else updSet(l, { [k]: deleteField() });
 });
 $("setCopy").addEventListener("click", async () => {
   const l = currentSet(), b = $("setCopy"); if (!l) return;
@@ -649,7 +722,8 @@ $("setItems").addEventListener("click", e => {
     const ids = itemsOf(l).map(i => i.id), x = ids.indexOf(id), y = x + Number(mv.dataset.mv);
     if (y < 0 || y >= ids.length) return;
     [ids[x], ids[y]] = [ids[y], ids[x]]; saveOrder(ids);
-  } else if (e.target.closest("[data-item]")) {
+  } else if (e.target.closest("[data-cmt]")) openComments(id);
+  else if (e.target.closest("[data-item]")) {
     const i = l.items[id]; editItem = { l, id };
     $("dlgItemT").textContent = i.type === "block" ? "Editar bloco" : "Editar música";
     $("iSong").hidden = i.type === "block"; $("iArtist").value = i.artist || ""; $("iDur").value = i.dur ? fmtDur(i.dur) : "";
@@ -663,7 +737,11 @@ $("fItem").addEventListener("submit", e => {
   if (!$("iSong").hidden) { d.artist = $("iArtist").value.trim(); d.dur = parseDur($("iDur").value); }
   updSet(editItem.l, Object.fromEntries(Object.entries(d).map(([k, v]) => [`items.${editItem.id}.${k}`, v]))); $("dlgItem").close();
 });
-$("iDel").addEventListener("click", () => { updSet(editItem.l, { ["items." + editItem.id]: deleteField() }); $("dlgItem").close(); });
+$("iDel").addEventListener("click", () => { 
+  const { l, id } = editItem, d = { ["items." + id]: deleteField() };
+  commentsOf(l, id).forEach(c => d["comments." + c.id] = deleteField()); // os comentários saem junto
+  updSet(l, d); $("dlgItem").close();
+});
 /* arrastar: quem muda de lugar no DOM são os vizinhos, para o item não perder a captura do ponteiro */
 $("setItems").addEventListener("pointerdown", e => {
   const grab = e.target.closest("[data-drag]"); if (!grab || dragging || e.button) return;
