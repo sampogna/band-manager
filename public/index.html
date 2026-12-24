@@ -196,7 +196,6 @@ details.old summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:
 .sl .tx small{display:block;color:var(--mute);font-size:13px}
 .sl .num{width:24px;flex:none;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
 .sl .dur{flex:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-.sl .tx .art{font-weight:400}
 .sl .block{background:var(--sub)}
 .sl .block .tx b{font-size:13px;color:var(--mute)}
 .sl .grab,.sl .mv{border:0;background:none;color:var(--mute);width:32px;height:36px;padding:0;flex:none;border-radius:6px}
@@ -572,7 +571,7 @@ function renderSets() {
   $("setItems").innerHTML = its.length ? its.map((i, x) => {
     const block = i.type === "block", name = esc(i.text);
     return `<li data-id="${esc(i.id)}" class="${block ? "block" : ""}"><button class="grab" data-drag tabindex="-1" aria-hidden="true">⠿</button>${block ? "" : `<span class="num">${++n}</span>`}
-    <button class="tx" data-item><b>${name}</b>${i.artist ? ` <span class="art">· ${esc(i.artist)}</span>` : ""}${i.note ? `<small>${esc(i.note)}</small>` : ""}</button>${i.dur ? `<span class="dur">${fmtDur(i.dur)}</span>` : ""}
+    <button class="tx" data-item><b>${name}</b>${i.artist ? `<small class="art">${esc(i.artist)}</small>` : ""}${i.note ? `<small><i>${esc(i.note)}</i></small>` : ""}</button>${i.dur ? `<span class="dur">${fmtDur(i.dur)}</span>` : ""}
     <button class="mv" data-mv="-1" aria-label="Subir ${name}"${x ? "" : " disabled"}>↑</button><button class="mv" data-mv="1" aria-label="Descer ${name}"${x < its.length - 1 ? "" : " disabled"}>↓</button></li>`;
   }).join("") : `<li class="empty">Lista vazia. Escreva a primeira música abaixo.</li>`;
   const row = actId && [...$("setItems").children].find(x => x.dataset.id === actId);
