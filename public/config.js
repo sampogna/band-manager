@@ -8,8 +8,8 @@ export { firebaseConfig } from "./firebase-config.js";
 // Mantenha esta lista igual à função band() em firestore.rules.
 // A ordem aqui é a ordem das colunas no app.
 export const MEMBERS = {
-  "Alexandre": "" /* pendente */,
+  "Alexandre": "azgorian@gmail.com",
   "Rafa": "sampogna.rafael@gmail.com",
   "Arthuro": "" /* pendente */,
-  "Luiz": "" /* pendente */
+  "Luiz": "pesaobaixo@gmail.com"
 };

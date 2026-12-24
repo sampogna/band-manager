@@ -7,10 +7,10 @@ service cloud.firestore {
     // Os '...@pendente.invalid' são marcadores: o domínio .invalid não existe, então ninguém entra com eles.
     function band() {
       return {
-        'pendente-alexandre@pendente.invalid': 'Alexandre',
+        'azgorian@gmail.com': 'Alexandre',
         'sampogna.rafael@gmail.com': 'Rafa',
         'pendente-arthuro@pendente.invalid': 'Arthuro',
-        'pendente-luiz@pendente.invalid': 'Luiz'
+        'pesaobaixo@gmail.com': 'Luiz'
       };
     }
 
