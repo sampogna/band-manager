@@ -1,6 +1,6 @@
 # A outra banda — versão Firebase
 
-Repertório, pool de músicas e ensaios da banda. É HTML e JS puros, sem build. Os dados ficam no Cloud Firestore, o login é com Google (Firebase Auth) e a hospedagem é no Firebase Hosting. Tudo cabe no plano gratuito (Spark).
+Repertório, pool de músicas, ensaios e setlists da banda. É HTML e JS puros, sem build. Os dados ficam no Cloud Firestore, o login é com Google (Firebase Auth) e a hospedagem é no Firebase Hosting. Tudo cabe no plano gratuito (Spark).
 
 ```
 firebase.json        hospedagem + regras
@@ -66,6 +66,22 @@ Entre com a sua conta Google. Com o banco vazio, aparece o botão **"Importar da
 - Só leem e gravam os e-mails da lista, e apenas com o e-mail verificado (contas Google já são verificadas).
 - Cada documento guarda o estado de cada integrante num campo próprio: `s_<nome>` no repertório, `v_<nome>` no pool e `r_<nome>` nos ensaios. As regras recusam uma alteração que mexa no campo de outra pessoa. Assim, o Rafa não consegue marcar uma música como dominada pelo Luiz.
 - Título, artista, tom, observações, promover, descartar, criar e excluir ficam liberados para qualquer integrante.
+- As setlists são de todos: qualquer integrante cria, edita, reordena e exclui.
+
+## Setlists
+
+São listas de texto livre, sem ligação com o repertório, o pool ou os ensaios. Cada uma tem músicas e blocos ("Bloco 1", "Intervalo", "Bis"), todos com anotação opcional. A ordem muda arrastando ou pelos botões ↑ ↓, e **Copiar para WhatsApp** gera a lista numerada em texto. Cada setlist tem link próprio (`#setlists/<id>`).
+
+**Importar lista** aceita uma música por linha, no mesmo formato que o app copia. Número, artista e duração são opcionais, e o artista vem depois de um travessão (—):
+
+```
+1. Plush — Stone Temple Pilots (5:10)
+2. Interstate Love Song - 2019 Remaster — Stone Temple Pilots (3:15)
+*Bis*
+3. Aluga-Se — Raul Seixas (2:38)
+```
+
+No Firestore, cada documento de `setlists` guarda `name`, `by`, `created` e `items`, um mapa `{ id: { type, text, artist, dur, note, order } }`. `dur` fica em segundos. Por ser um mapa, duas pessoas podem mexer em itens diferentes ao mesmo tempo sem uma apagar o trabalho da outra.
 
 ## Rodar localmente
 
