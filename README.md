@@ -72,7 +72,16 @@ Entre com a sua conta Google. Com o banco vazio, aparece o botão **"Importar da
 
 São listas de texto livre, sem ligação com o repertório, o pool ou os ensaios. Cada uma tem músicas e blocos ("Bloco 1", "Intervalo", "Bis"), todos com anotação opcional. A ordem muda arrastando ou pelos botões ↑ ↓, e **Copiar para WhatsApp** gera a lista numerada em texto. Cada setlist tem link próprio (`#setlists/<id>`).
 
-No Firestore, cada documento de `setlists` guarda `name`, `by`, `created` e `items`, um mapa `{ id: { type, text, note, order } }`. Por ser um mapa, duas pessoas podem mexer em itens diferentes ao mesmo tempo sem uma apagar o trabalho da outra.
+**Importar lista** aceita uma música por linha, no mesmo formato que o app copia. Número, artista e duração são opcionais, e o artista vem depois de um travessão (—):
+
+```
+1. Plush — Stone Temple Pilots (5:10)
+2. Interstate Love Song - 2019 Remaster — Stone Temple Pilots (3:15)
+*Bis*
+3. Aluga-Se — Raul Seixas (2:38)
+```
+
+No Firestore, cada documento de `setlists` guarda `name`, `by`, `created` e `items`, um mapa `{ id: { type, text, artist, dur, note, order } }`. `dur` fica em segundos. Por ser um mapa, duas pessoas podem mexer em itens diferentes ao mesmo tempo sem uma apagar o trabalho da outra.
 
 ## Rodar localmente
 

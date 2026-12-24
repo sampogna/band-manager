@@ -195,6 +195,8 @@ details.old summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:
 .sl .tx b{font-weight:600}
 .sl .tx small{display:block;color:var(--mute);font-size:13px}
 .sl .num{width:24px;flex:none;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.sl .dur{flex:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.sl .tx .art{font-weight:400}
 .sl .block{background:var(--sub)}
 .sl .block .tx b{font-size:13px;color:var(--mute)}
 .sl .grab,.sl .mv{border:0;background:none;color:var(--mute);width:32px;height:36px;padding:0;flex:none;border-radius:6px}
@@ -230,8 +232,9 @@ details.old summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:
       <input id="aText" placeholder="Música, bloco ou pausa" aria-label="Música, bloco ou pausa" autocomplete="off">
       <button class="btn">Adicionar música</button>
       <button type="button" class="btn ghost" id="addBlock">Adicionar bloco</button>
+      <button type="button" class="btn ghost" id="impOpen">Importar lista</button>
     </form>
-    <p class="hint" id="setHint">Enter adiciona uma música. Dá para colar várias de uma vez, uma por linha. Toque em um item para editar ou anotar.</p>
+    <p class="hint" id="setHint">Enter adiciona uma música. Para incluir várias de uma vez, use Importar lista. Toque em um item para editar ou anotar.</p>
   </div>
 </section>
 </main>
@@ -278,8 +281,15 @@ dialog input,dialog textarea{border:1px solid var(--line);border-radius:6px;padd
 <dialog id="dlgItem"><form id="fItem">
   <h3 id="dlgItemT">Editar música</h3>
   <label>Nome<input id="iText" required></label>
+  <div class="two" id="iSong"><label>Artista<input id="iArtist"></label><label>Duração<input id="iDur" placeholder="ex.: 3:53" pattern="\s*(\d+:)?\d{1,2}:[0-5]\d\s*" title="minutos:segundos, como 3:53"></label></div>
   <label>Anotação<textarea id="iNote" rows="2" placeholder="ex.: emenda na próxima"></textarea></label>
   <div class="row"><button type="button" class="del" id="iDel">Remover</button><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Salvar</button></div>
+</form></dialog>
+<dialog id="dlgImp"><form id="fImp">
+  <h3>Importar lista</h3>
+  <p>Cole uma música por linha. Artista e duração são opcionais.</p>
+  <label>Músicas<textarea id="impText" rows="10" required placeholder="1. Plush — Stone Temple Pilots (5:10)&#10;2. Na Sua Estante — Pitty (3:42)"></textarea></label>
+  <div class="row"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Importar</button></div>
 </form></dialog>
 <dialog id="dlgOk"><form method="dialog">
   <h3 id="okT">Tem certeza?</h3><p id="okP"></p>
@@ -516,27 +526,45 @@ $("fReh").addEventListener("submit", e => {
 $("rDel").addEventListener("click", async () => { const r = editReh; $("dlgReh").close(); if (await confirmBox("Excluir ensaio?", "O ensaio e as confirmações somem.", "Excluir")) write(db.doc("rehearsals/" + r.id).delete()); });
 
 /* ---------- setlists ----------
-   items é um mapa { id: { type: "song" | "block", text, note, order } }, e não uma lista:
+   items é um mapa { id: { type: "song" | "block", text, artist, dur, note, order } }, e não uma lista:
    assim cada gravação mexe só no item alterado e duas pessoas podem editar juntas. */
 function itemsOf(l) {
   return Object.entries(l.items || {}).map(([id, i]) => ({ id, ...i })).filter(i => i.text)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.id < b.id ? -1 : 1));
 }
 function songCount(l) { const n = itemsOf(l).filter(i => i.type !== "block").length; return `${n} música${n === 1 ? "" : "s"}`; }
+/* dur é guardada em segundos; 0 = sem duração */
+function fmtDur(t) { const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, z = x => String(x).padStart(2, "0"); return h ? `${h}:${z(m)}:${z(t % 60)}` : `${m}:${z(t % 60)}`; }
+function parseDur(t) { return t.trim() ? t.trim().split(":").reduce((a, x) => a * 60 + Number(x), 0) : 0; }
+function setSummary(l) {
+  const its = itemsOf(l).filter(i => i.type !== "block"), total = its.reduce((a, i) => a + (i.dur || 0), 0), miss = its.filter(i => !i.dur).length;
+  return songCount(l) + (total ? ` · ${fmtDur(total)}${miss ? ` (${miss} sem duração)` : ""}` : "");
+}
+/* "1. Música — Artista (3:53) (anotação)": só a música é obrigatória. O hífen comum não separa
+   o artista, porque aparece em nomes como "Plush - Ao vivo". "*Bis*" vira bloco. */
+function parseLine(line) {
+  let text = line.replace(/^\s*(\d+[.)]|[-•])\s+/, "").trim(), artist = "", dur = 0, note = "";
+  const b = text.match(/^\*(.+)\*(?:\s+\((.*)\))?$/); if (b) return { type: "block", text: b[1].trim(), note: b[2] || "" };
+  const d = text.match(/^(.+?)\s*\(((?:\d+:)?\d{1,2}:[0-5]\d)\)(?:\s+\((.*)\))?$/);
+  if (d) { text = d[1]; dur = parseDur(d[2]); note = d[3] || ""; }
+  const a = text.match(/^(.+)\s+[—–]\s+(.+)$/); if (a) { text = a[1].trim(); artist = a[2].trim(); }
+  return { type: "song", text, artist, dur, note };
+}
+const parseList = t => t.split(/\r?\n/).map(parseLine).filter(i => i.text);
 function currentSet() { return setlists.find(l => l.id === openId); }
 function renderSets() {
   if (dragging) return;
   $("setIndex").hidden = !!openId; $("setOpen").hidden = !openId;
   if (!openId) {
     const all = setlists.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
-    $("setList").innerHTML = all.length ? all.map(l => `<li><button class="tx" data-open="${esc(l.id)}"><b>${esc(l.name)}</b><small>${songCount(l)}${l.by ? ` · criada por ${esc(l.by)}` : ""}</small></button></li>`).join("")
+    $("setList").innerHTML = all.length ? all.map(l => `<li><button class="tx" data-open="${esc(l.id)}"><b>${esc(l.name)}</b><small>${setSummary(l)}${l.by ? ` · criada por ${esc(l.by)}` : ""}</small></button></li>`).join("")
       : `<li class="empty">${loaded.sets ? "Nenhuma setlist ainda. Crie a primeira." : "Carregando…"}</li>`;
     return;
   }
   const l = currentSet();
   ["setActs", "setItems", "fAdd", "setHint"].forEach(i => $(i).hidden = !l);
   $("setName").textContent = l ? l.name : loaded.sets ? "Setlist não encontrada" : "Carregando…";
-  $("setCount").textContent = l ? songCount(l) : loaded.sets ? "Ela pode ter sido excluída." : "";
+  $("setCount").textContent = l ? setSummary(l) : loaded.sets ? "Ela pode ter sido excluída." : "";
   if (!l) return;
   const its = itemsOf(l); let n = 0;
   // redesenhar tira o foco do teclado: guarda onde estava para devolver no fim
@@ -544,7 +572,7 @@ function renderSets() {
   $("setItems").innerHTML = its.length ? its.map((i, x) => {
     const block = i.type === "block", name = esc(i.text);
     return `<li data-id="${esc(i.id)}" class="${block ? "block" : ""}"><button class="grab" data-drag tabindex="-1" aria-hidden="true">⠿</button>${block ? "" : `<span class="num">${++n}</span>`}
-    <button class="tx" data-item><b>${name}</b>${i.note ? `<small>${esc(i.note)}</small>` : ""}</button>
+    <button class="tx" data-item><b>${name}</b>${i.artist ? ` <span class="art">· ${esc(i.artist)}</span>` : ""}${i.note ? `<small>${esc(i.note)}</small>` : ""}</button>${i.dur ? `<span class="dur">${fmtDur(i.dur)}</span>` : ""}
     <button class="mv" data-mv="-1" aria-label="Subir ${name}"${x ? "" : " disabled"}>↑</button><button class="mv" data-mv="1" aria-label="Descer ${name}"${x < its.length - 1 ? "" : " disabled"}>↓</button></li>`;
   }).join("") : `<li class="empty">Lista vazia. Escreva a primeira música abaixo.</li>`;
   const row = actId && [...$("setItems").children].find(x => x.dataset.id === actId);
@@ -556,11 +584,11 @@ function createSet(name, items) {
   const id = uid(), d = { name, items, by: me, created: Date.now() };
   setlists.push({ id, ...d }); write(db.doc("setlists/" + id).set(d)); goSet(id);
 }
-function addItems(texts, type) {
-  const l = currentSet(); if (!l || !texts.length) return;
+function addItems(list) {
+  const l = currentSet(); if (!l || !list.length) return;
   let order = Math.max(0, ...itemsOf(l).map(i => i.order || 0)); const d = {};
   l.items ||= {};
-  texts.forEach(text => { const id = uid(), i = { type, text, note: "", order: ++order }; l.items[id] = i; d["items." + id] = i; });
+  list.forEach(x => { const id = uid(), i = { note: "", ...x, order: ++order }; l.items[id] = i; d["items." + id] = i; });
   renderSets(); updSet(l, d);
 }
 function saveOrder(ids) {
@@ -575,7 +603,7 @@ function setText(l) {
   let n = 0;
   return `*${l.name}*\n` + itemsOf(l).map(i => {
     const note = i.note ? ` (${i.note.replace(/\s*\n\s*/g, " / ")})` : "";
-    return i.type === "block" ? `\n*${i.text}*${note}` : `${++n}. ${i.text}${note}`;
+    return i.type === "block" ? `\n*${i.text}*${note}` : `${++n}. ${i.text}${i.artist ? ` — ${i.artist}` : ""}${i.dur ? ` (${fmtDur(i.dur)})` : ""}${note}`;
   }).join("\n");
 }
 $("setList").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) goSet(b.dataset.open); });
@@ -602,12 +630,18 @@ $("setCopy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(setText(l)); b.textContent = "Copiado!"; setTimeout(() => b.textContent = "Copiar para WhatsApp", 2000); }
   catch { status("O navegador não deixou copiar a lista."); }
 });
-const addTyped = type => { const t = $("aText").value.trim(); $("aText").value = ""; $("aText").focus(); if (t) addItems([t], type); };
+const addTyped = type => { const t = $("aText").value.trim(); $("aText").value = ""; $("aText").focus(); if (t) addItems([type === "block" ? { type, text: t } : parseLine(t)]); };
 $("fAdd").addEventListener("submit", e => { e.preventDefault(); addTyped("song"); });
 $("addBlock").addEventListener("click", () => addTyped("block"));
 $("aText").addEventListener("paste", e => {
-  const lines = e.clipboardData.getData("text").split(/\r?\n/).map(t => t.replace(/^\s*(\d+[.)]|[-•])\s+/, "").trim()).filter(Boolean);
-  if (lines.length > 1) { e.preventDefault(); addItems(lines, "song"); }
+  const list = parseList(e.clipboardData.getData("text"));
+  if (list.length > 1) { e.preventDefault(); addItems(list); }
+});
+$("impOpen").addEventListener("click", () => $("dlgImp").showModal());
+$("fImp").addEventListener("submit", e => {
+  e.preventDefault();
+  const list = parseList($("impText").value); if (!list.length) return;
+  $("dlgImp").close(); e.target.reset(); addItems(list);
 });
 $("setItems").addEventListener("click", e => {
   const li = e.target.closest("li[data-id]"), l = currentSet(); if (!li || !l) return;
@@ -619,13 +653,16 @@ $("setItems").addEventListener("click", e => {
   } else if (e.target.closest("[data-item]")) {
     const i = l.items[id]; editItem = { l, id };
     $("dlgItemT").textContent = i.type === "block" ? "Editar bloco" : "Editar música";
+    $("iSong").hidden = i.type === "block"; $("iArtist").value = i.artist || ""; $("iDur").value = i.dur ? fmtDur(i.dur) : "";
     $("iText").value = i.text; $("iNote").value = i.note || ""; $("dlgItem").showModal();
   }
 });
 $("fItem").addEventListener("submit", e => {
   e.preventDefault();
   const text = $("iText").value.trim(); if (!text) return;
-  updSet(editItem.l, { [`items.${editItem.id}.text`]: text, [`items.${editItem.id}.note`]: $("iNote").value.trim() }); $("dlgItem").close();
+  const d = { text, note: $("iNote").value.trim() };
+  if (!$("iSong").hidden) { d.artist = $("iArtist").value.trim(); d.dur = parseDur($("iDur").value); }
+  updSet(editItem.l, Object.fromEntries(Object.entries(d).map(([k, v]) => [`items.${editItem.id}.${k}`, v]))); $("dlgItem").close();
 });
 $("iDel").addEventListener("click", () => { updSet(editItem.l, { ["items." + editItem.id]: deleteField() }); $("dlgItem").close(); });
 /* arrastar: quem muda de lugar no DOM são os vizinhos, para o item não perder a captura do ponteiro */
