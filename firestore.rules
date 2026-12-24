@@ -48,5 +48,10 @@ service cloud.firestore {
       allow read, create, delete: if isMember();
       allow update: if isMember() && !touchesOthers('r_');
     }
+
+    // Setlists: listas da banda toda, qualquer integrante edita
+    match /setlists/{id} {
+      allow read, write: if isMember();
+    }
   }
 }

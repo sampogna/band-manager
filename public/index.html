@@ -47,6 +47,7 @@ select.sel{appearance:none;border:1px solid var(--line);background:var(--bg) url
     <button role="tab" data-tab="repertorio" aria-selected="true">Repertório</button>
     <button role="tab" data-tab="pool" aria-selected="false">Pool</button>
     <button role="tab" data-tab="ensaios" aria-selected="false">Ensaios</button>
+    <button role="tab" data-tab="setlists" aria-selected="false">Setlists</button>
   </nav>
   <div class="who" id="who"></div>
 </div></div>
@@ -77,7 +78,7 @@ h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
 </style>
 <section class="gate" id="gate"><div>
   <h1>A outra banda</h1>
-  <p id="gateMsg">Repertório, pool de músicas e ensaios da banda.</p>
+  <p id="gateMsg">Repertório, pool de músicas, ensaios e setlists da banda.</p>
   <button class="gbtn" id="login" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
   <button class="btn ghost" id="logout2" hidden>Sair</button>
 </div></section>
@@ -181,6 +182,58 @@ details.old summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:
   <div class="focus" id="focus" hidden><h2>Sugestão de foco para o próximo ensaio</h2><p>Todos já começaram estas músicas, mas ainda falta fechar.</p><ul id="focusList"></ul></div>
   <details class="old" id="rehOldBox"><summary id="rehOldSum">Ensaios passados</summary><div class="tbl scroll"><table><tbody id="rehOld"></tbody></table></div></details>
 </section>
+
+<style>
+.back{border:0;background:none;padding:0;color:var(--mute);font-size:14px;font-weight:500;min-height:32px;margin-bottom:4px}
+.back:hover{color:var(--ink)}
+.head h1{overflow-wrap:anywhere}
+.sl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sl li{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.sl li:last-child{border-bottom:0}
+.sl li.empty{display:block;padding:28px}
+.sl .tx{flex:1;border:0;background:none;padding:4px 0;text-align:left;overflow-wrap:anywhere;line-height:1.35;min-height:36px}
+.sl .tx b{font-weight:600}
+.sl .tx small{display:block;color:var(--mute);font-size:13px}
+.sl .num{width:24px;flex:none;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.sl .block{background:var(--sub)}
+.sl .block .tx b{font-size:13px;color:var(--mute)}
+.sl .grab,.sl .mv{border:0;background:none;color:var(--mute);width:32px;height:36px;padding:0;flex:none;border-radius:6px}
+.sl .grab{cursor:grab;touch-action:none}
+.sl .mv:hover:not(:disabled){background:var(--sub);color:var(--ink)}
+.sl .mv:disabled{opacity:.25;cursor:default}
+.sl li.drag{background:var(--accbg);user-select:none}
+.sl li.drag .grab{cursor:grabbing}
+.slAdd{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.slAdd input{flex:1 1 220px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 10px;min-height:40px}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+</style>
+<section id="setlists" data-panel hidden>
+  <div id="setIndex">
+    <div class="head">
+      <div><h1>Setlists</h1><p>Listas livres para organizar a ordem dos ensaios e shows.</p></div>
+      <button class="btn" id="addSet">Nova setlist</button>
+    </div>
+    <ul class="sl" id="setList"></ul>
+  </div>
+  <div id="setOpen" hidden>
+    <button class="back" id="setBack">← Todas as setlists</button>
+    <div class="head">
+      <div><h1 id="setName"></h1><p id="setCount"></p></div>
+      <div class="acts" id="setActs">
+        <button class="btn sm" id="setCopy">Copiar para WhatsApp</button>
+        <button class="btn ghost sm" id="setDup">Duplicar</button>
+        <button class="btn ghost sm" id="setEdit">Editar</button>
+      </div>
+    </div>
+    <ol class="sl" id="setItems"></ol>
+    <form class="slAdd" id="fAdd">
+      <input id="aText" placeholder="Música, bloco ou pausa" aria-label="Música, bloco ou pausa" autocomplete="off">
+      <button class="btn">Adicionar música</button>
+      <button type="button" class="btn ghost" id="addBlock">Adicionar bloco</button>
+    </form>
+    <p class="hint" id="setHint">Enter adiciona uma música. Dá para colar várias de uma vez, uma por linha. Toque em um item para editar ou anotar.</p>
+  </div>
+</section>
 </main>
 
 <style>
@@ -217,6 +270,17 @@ dialog input,dialog textarea{border:1px solid var(--line);border-radius:6px;padd
   <label>Observações<textarea id="rNotes" rows="2"></textarea></label>
   <div class="row"><button type="button" class="del" id="rDel" hidden>Excluir</button><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Salvar</button></div>
 </form></dialog>
+<dialog id="dlgSet"><form id="fSet">
+  <h3 id="dlgSetT">Nova setlist</h3>
+  <label>Nome<input id="lName" required placeholder="ex.: Show de sábado"></label>
+  <div class="row"><button type="button" class="del" id="lDel" hidden>Excluir</button><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Salvar</button></div>
+</form></dialog>
+<dialog id="dlgItem"><form id="fItem">
+  <h3 id="dlgItemT">Editar música</h3>
+  <label>Nome<input id="iText" required></label>
+  <label>Anotação<textarea id="iNote" rows="2" placeholder="ex.: emenda na próxima"></textarea></label>
+  <div class="row"><button type="button" class="del" id="iDel">Remover</button><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Salvar</button></div>
+</form></dialog>
 <dialog id="dlgOk"><form method="dialog">
   <h3 id="okT">Tem certeza?</h3><p id="okP"></p>
   <div class="row"><button class="btn ghost" value="no">Cancelar</button><button class="btn" value="yes" id="okBtn">Confirmar</button></div>
@@ -226,7 +290,7 @@ dialog input,dialog textarea{border:1px solid var(--line);border-radius:6px;padd
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, deleteField, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, MEMBERS as MEMBER_EMAILS } from "./config.js";
 
 const fb = initializeApp(firebaseConfig);
@@ -245,7 +309,8 @@ const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 let songs = [], pool = [], reh = [], me = "", filter = "all", editSong = null, editReh = null, unsubs = [];
-const loaded = { songs: false, pool: false, reh: false };
+let setlists = [], openId = "", editSet = null, editItem = null, dragging = false;
+const loaded = { songs: false, pool: false, reh: false, sets: false };
 const empty = { songs: false, pool: false, reh: false };
 
 function status(msg) { const s = $("status"); s.hidden = !msg; s.textContent = msg || ""; }
@@ -268,15 +333,17 @@ onAuthStateChanged(auth, user => {
   document.body.dataset.auth = ok ? "ok" : "";
   $("gate").hidden = ok; $("app").hidden = !ok;
   $("login").hidden = !!user; $("logout2").hidden = !user || ok;
-  $("gateMsg").textContent = !user ? "Entre com a sua conta Google para acessar o repertório, o pool e os ensaios."
+  $("gateMsg").textContent = !user ? "Entre com a sua conta Google para acessar o repertório, o pool, os ensaios e as setlists."
     : `O e-mail ${user.email} não está na lista da banda. Peça para incluírem você em config.js e firestore.rules.`;
   $("who").innerHTML = ok ? `<b>${esc(me)}</b><button class="btn ghost sm" data-logout>Sair</button>` : "";
   if (ok) start();
 });
 
 /* ---------- abas ---------- */
-function showTab(t) {
-  if (!["repertorio", "pool", "ensaios"].includes(t)) t = "repertorio";
+function showTab(hash) {
+  let [t, id = ""] = hash.split("/"); // #setlists/<id> abre uma setlist
+  if (!["repertorio", "pool", "ensaios", "setlists"].includes(t)) t = "repertorio";
+  openId = t === "setlists" ? id : ""; renderSets();
   document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.id !== t);
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
 }
@@ -448,6 +515,139 @@ $("fReh").addEventListener("submit", e => {
 });
 $("rDel").addEventListener("click", async () => { const r = editReh; $("dlgReh").close(); if (await confirmBox("Excluir ensaio?", "O ensaio e as confirmações somem.", "Excluir")) write(db.doc("rehearsals/" + r.id).delete()); });
 
+/* ---------- setlists ----------
+   items é um mapa { id: { type: "song" | "block", text, note, order } }, e não uma lista:
+   assim cada gravação mexe só no item alterado e duas pessoas podem editar juntas. */
+function itemsOf(l) {
+  return Object.entries(l.items || {}).map(([id, i]) => ({ id, ...i })).filter(i => i.text)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.id < b.id ? -1 : 1));
+}
+function songCount(l) { const n = itemsOf(l).filter(i => i.type !== "block").length; return `${n} música${n === 1 ? "" : "s"}`; }
+function currentSet() { return setlists.find(l => l.id === openId); }
+function renderSets() {
+  if (dragging) return;
+  $("setIndex").hidden = !!openId; $("setOpen").hidden = !openId;
+  if (!openId) {
+    const all = setlists.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
+    $("setList").innerHTML = all.length ? all.map(l => `<li><button class="tx" data-open="${esc(l.id)}"><b>${esc(l.name)}</b><small>${songCount(l)}${l.by ? ` · criada por ${esc(l.by)}` : ""}</small></button></li>`).join("")
+      : `<li class="empty">${loaded.sets ? "Nenhuma setlist ainda. Crie a primeira." : "Carregando…"}</li>`;
+    return;
+  }
+  const l = currentSet();
+  ["setActs", "setItems", "fAdd", "setHint"].forEach(i => $(i).hidden = !l);
+  $("setName").textContent = l ? l.name : loaded.sets ? "Setlist não encontrada" : "Carregando…";
+  $("setCount").textContent = l ? songCount(l) : loaded.sets ? "Ela pode ter sido excluída." : "";
+  if (!l) return;
+  const its = itemsOf(l); let n = 0;
+  // redesenhar tira o foco do teclado: guarda onde estava para devolver no fim
+  const act = $("setItems").contains(document.activeElement) ? document.activeElement : null, actId = act?.closest("li")?.dataset.id;
+  $("setItems").innerHTML = its.length ? its.map((i, x) => {
+    const block = i.type === "block", name = esc(i.text);
+    return `<li data-id="${esc(i.id)}" class="${block ? "block" : ""}"><button class="grab" data-drag tabindex="-1" aria-hidden="true">⠿</button>${block ? "" : `<span class="num">${++n}</span>`}
+    <button class="tx" data-item><b>${name}</b>${i.note ? `<small>${esc(i.note)}</small>` : ""}</button>
+    <button class="mv" data-mv="-1" aria-label="Subir ${name}"${x ? "" : " disabled"}>↑</button><button class="mv" data-mv="1" aria-label="Descer ${name}"${x < its.length - 1 ? "" : " disabled"}>↓</button></li>`;
+  }).join("") : `<li class="empty">Lista vazia. Escreva a primeira música abaixo.</li>`;
+  const row = actId && [...$("setItems").children].find(x => x.dataset.id === actId);
+  if (row) ((act.dataset.mv && (row.querySelector(`[data-mv="${act.dataset.mv}"]:not(:disabled)`) || row.querySelector(".mv:not(:disabled)"))) || row.querySelector(".tx")).focus({ preventScroll: true });
+}
+const goSet = id => { location.hash = id ? "setlists/" + id : "setlists"; };
+const updSet = (l, d) => write(db.doc("setlists/" + l.id).update(d));
+function createSet(name, items) {
+  const id = uid(), d = { name, items, by: me, created: Date.now() };
+  setlists.push({ id, ...d }); write(db.doc("setlists/" + id).set(d)); goSet(id);
+}
+function addItems(texts, type) {
+  const l = currentSet(); if (!l || !texts.length) return;
+  let order = Math.max(0, ...itemsOf(l).map(i => i.order || 0)); const d = {};
+  l.items ||= {};
+  texts.forEach(text => { const id = uid(), i = { type, text, note: "", order: ++order }; l.items[id] = i; d["items." + id] = i; });
+  renderSets(); updSet(l, d);
+}
+function saveOrder(ids) {
+  const l = currentSet(); if (!l) return renderSets();
+  // itens que outra pessoa incluiu ou removeu enquanto eu arrastava
+  const now = itemsOf(l).map(i => i.id), d = {};
+  ids = ids.filter(id => now.includes(id)).concat(now.filter(id => !ids.includes(id)));
+  ids.forEach((id, x) => { if (l.items[id].order !== x + 1) d[`items.${id}.order`] = l.items[id].order = x + 1; });
+  renderSets(); if (Object.keys(d).length) updSet(l, d);
+}
+function setText(l) {
+  let n = 0;
+  return `*${l.name}*\n` + itemsOf(l).map(i => {
+    const note = i.note ? ` (${i.note.replace(/\s*\n\s*/g, " / ")})` : "";
+    return i.type === "block" ? `\n*${i.text}*${note}` : `${++n}. ${i.text}${note}`;
+  }).join("\n");
+}
+$("setList").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) goSet(b.dataset.open); });
+$("setBack").addEventListener("click", () => goSet(""));
+function openSetDlg(l) { editSet = l || null; $("dlgSetT").textContent = l ? "Editar setlist" : "Nova setlist"; $("lName").value = l?.name || ""; $("lDel").hidden = !l; $("dlgSet").showModal(); }
+$("addSet").addEventListener("click", () => openSetDlg(null));
+$("setEdit").addEventListener("click", () => openSetDlg(currentSet()));
+$("fSet").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("lName").value.trim(); if (!name) return;
+  $("dlgSet").close();
+  if (editSet) updSet(editSet, { name }); else createSet(name, {});
+});
+$("lDel").addEventListener("click", async () => {
+  const l = editSet; $("dlgSet").close();
+  if (await confirmBox("Excluir setlist?", `"${l.name}" some para toda a banda.`, "Excluir")) { write(db.doc("setlists/" + l.id).delete()); goSet(""); }
+});
+$("setDup").addEventListener("click", () => {
+  const l = currentSet(); if (!l) return;
+  createSet(l.name + " (cópia)", structuredClone(l.items || {}));
+});
+$("setCopy").addEventListener("click", async () => {
+  const l = currentSet(), b = $("setCopy"); if (!l) return;
+  try { await navigator.clipboard.writeText(setText(l)); b.textContent = "Copiado!"; setTimeout(() => b.textContent = "Copiar para WhatsApp", 2000); }
+  catch { status("O navegador não deixou copiar a lista."); }
+});
+const addTyped = type => { const t = $("aText").value.trim(); $("aText").value = ""; $("aText").focus(); if (t) addItems([t], type); };
+$("fAdd").addEventListener("submit", e => { e.preventDefault(); addTyped("song"); });
+$("addBlock").addEventListener("click", () => addTyped("block"));
+$("aText").addEventListener("paste", e => {
+  const lines = e.clipboardData.getData("text").split(/\r?\n/).map(t => t.replace(/^\s*(\d+[.)]|[-•])\s+/, "").trim()).filter(Boolean);
+  if (lines.length > 1) { e.preventDefault(); addItems(lines, "song"); }
+});
+$("setItems").addEventListener("click", e => {
+  const li = e.target.closest("li[data-id]"), l = currentSet(); if (!li || !l) return;
+  const mv = e.target.closest("[data-mv]"), id = li.dataset.id;
+  if (mv) {
+    const ids = itemsOf(l).map(i => i.id), x = ids.indexOf(id), y = x + Number(mv.dataset.mv);
+    if (y < 0 || y >= ids.length) return;
+    [ids[x], ids[y]] = [ids[y], ids[x]]; saveOrder(ids);
+  } else if (e.target.closest("[data-item]")) {
+    const i = l.items[id]; editItem = { l, id };
+    $("dlgItemT").textContent = i.type === "block" ? "Editar bloco" : "Editar música";
+    $("iText").value = i.text; $("iNote").value = i.note || ""; $("dlgItem").showModal();
+  }
+});
+$("fItem").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("iText").value.trim(); if (!text) return;
+  updSet(editItem.l, { [`items.${editItem.id}.text`]: text, [`items.${editItem.id}.note`]: $("iNote").value.trim() }); $("dlgItem").close();
+});
+$("iDel").addEventListener("click", () => { updSet(editItem.l, { ["items." + editItem.id]: deleteField() }); $("dlgItem").close(); });
+/* arrastar: quem muda de lugar no DOM são os vizinhos, para o item não perder a captura do ponteiro */
+$("setItems").addEventListener("pointerdown", e => {
+  const grab = e.target.closest("[data-drag]"); if (!grab || dragging || e.button) return;
+  e.preventDefault();
+  const li = grab.closest("li"), ol = $("setItems"); dragging = true; li.classList.add("drag"); grab.setPointerCapture(e.pointerId);
+  const mid = el => { const b = el.getBoundingClientRect(); return b.top + b.height / 2; };
+  const move = ev => {
+    if (ev.clientY < 90) scrollBy(0, -12); else if (ev.clientY > innerHeight - 60) scrollBy(0, 12);
+    let o;
+    while ((o = li.previousElementSibling) && ev.clientY < mid(o)) li.after(o);
+    while ((o = li.nextElementSibling) && ev.clientY > mid(o)) li.before(o);
+  };
+  const end = ev => {
+    grab.removeEventListener("pointermove", move); grab.removeEventListener("pointerup", end); grab.removeEventListener("pointercancel", end);
+    dragging = false;
+    if (ev.type === "pointerup") saveOrder([...ol.children].map(x => x.dataset.id)); else renderSets();
+  };
+  grab.addEventListener("pointermove", move); grab.addEventListener("pointerup", end); grab.addEventListener("pointercancel", end);
+});
+
 /* ---------- importação inicial ---------- */
 function checkSeed() { $("seedBox").hidden = !(empty.songs && empty.pool && empty.reh); }
 $("seedBtn").addEventListener("click", async () => {
@@ -466,7 +666,7 @@ function confirmBox(t, p, ok = "Confirmar") {
   return new Promise(res => { const d = $("dlgOk"); $("okT").textContent = t; $("okP").textContent = p; $("okBtn").textContent = ok; d.returnValue = ""; d.showModal(); d.addEventListener("close", () => res(d.returnValue === "yes"), { once: true }); });
 }
 async function write(p) { try { await p; } catch (err) { status("Não deu para salvar (" + (err?.code || err?.message || "erro") + ")."); } }
-function renderAll() { renderStats(); renderSongs(); renderPool(); renderReh(); }
+function renderAll() { renderStats(); renderSongs(); renderPool(); renderReh(); renderSets(); }
 
 /* ---------- dados em tempo real ---------- */
 function start() {
@@ -479,7 +679,7 @@ function start() {
     if (key === "songs") { clearTimeout(timer); status(""); }
     if (!document.activeElement?.matches("select[data-song],select[data-rsvp]")) renderAll();
   }, err => { clearTimeout(timer); status("Erro ao carregar dados: " + (err?.code || err?.message || "")); });
-  unsubs = [sub("songs", "songs", v => songs = v), sub("pool", "pool", v => pool = v), sub("rehearsals", "reh", v => reh = v)];
+  unsubs = [sub("songs", "songs", v => songs = v), sub("pool", "pool", v => pool = v), sub("rehearsals", "reh", v => reh = v), sub("setlists", "sets", v => setlists = v)];
 }
 </script>
 </body>
